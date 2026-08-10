@@ -17,7 +17,7 @@ interface ArticleOption {
 
 export default function BroadcastPage() {
   const [selectedArticleId, setSelectedArticleId] = useState('')
-  const [gateway, setGateway] = useState<'manual' | 'waha' | 'whapi' | 'meta'>('manual')
+  const [gateway, setGateway] = useState<'manual' | 'fonnte'>('fonnte')
   const [preview, setPreview] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
 
@@ -123,10 +123,8 @@ export default function BroadcastPage() {
               <div className="grid grid-cols-2 gap-2">
                 {(
                   [
+                    { value: 'fonnte', label: 'Fonnte', desc: 'WhatsApp API' },
                     { value: 'manual', label: 'Manual', desc: 'Salin & tempel' },
-                    { value: 'waha', label: 'WAHA', desc: 'WhatsApp API' },
-                    { value: 'whapi', label: 'Whapi', desc: 'Whapi.cloud' },
-                    { value: 'meta', label: 'Meta Business', desc: 'Official API' },
                   ] as const
                 ).map((g) => (
                   <button
@@ -142,19 +140,14 @@ export default function BroadcastPage() {
                   >
                     <span className="text-sm font-semibold">{g.label}</span>
                     <span className="text-xs opacity-70">{g.desc}</span>
-                    {g.value !== 'manual' && (
-                      <span className="mt-1 text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">
-                        Segera Hadir
-                      </span>
-                    )}
                   </button>
                 ))}
               </div>
             </div>
 
             {gateway === 'manual' && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">
-                Mode manual: Sistem akan membuat template pesan yang dapat Anda salin dan kirim secara manual melalui WhatsApp.
+              <div className="p-3 bg-neutral-50 border border-neutral-200 rounded-xl text-xs text-neutral-600">
+                Mode manual: Sistem membuat template pesan untuk Anda salin dan kirim manual.
               </div>
             )}
 
