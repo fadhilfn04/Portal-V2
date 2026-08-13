@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Search, Eye, Heart, Clock, ExternalLink } from 'lucide-react'
+import { useSearchParams } from 'next/navigation'
+import { Eye, Heart, Clock, ChevronUp, ChevronDown, CheckCircle2, XCircle, Archive, Trash2 } from 'lucide-react'
 import { formatDateShort } from '@/lib/utils/format-date'
 import { ArticleRowActions } from '@/components/admin/article-row-actions'
 import { RejectionReasonModal } from '@/components/admin/rejection-reason-modal'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
 
 interface Article {
@@ -26,8 +28,15 @@ interface Article {
   rejection_reason: string | null
 }
 
+type SortColumn = 'title' | 'status' | 'created_at' | 'updated_at'
+type SortOrder = 'asc' | 'desc'
+
 interface ArticleListTableProps {
   articles: Article[]
+  sortColumn?: SortColumn
+  sortOrder?: SortOrder
+  selectedIds?: string[]
+  onSelectionChange?: (ids: string[]) => void
 }
 
 const STATUS_BADGE: Record<string, { label: string; class: string }> = {
@@ -38,12 +47,34 @@ const STATUS_BADGE: Record<string, { label: string; class: string }> = {
   archived:       { label: 'Diarsipkan',          class: 'bg-neutral-100 text-neutral-500' },
 }
 
-export function ArticleListTable({ articles }: ArticleListTableProps) {
+export function ArticleListTable({
+  articles,
+  sortColumn = 'created_at',
+  sortOrder = 'desc',
+  selectedIds: externalSelectedIds = [],
+  onSelectionChange,
+}: ArticleListTableProps) {
+  const searchParams = useSearchParams()
   const [rejectionModal, setRejectionModal] = useState<{
     isOpen: boolean
     reason: string | null
     articleTitle: string
   }>({ isOpen: false, reason: null, articleTitle: '' })
+
+  // Use external selection state if provided, otherwise use internal state
+  const [internalSelectedIds, setInternalSelectedIds] = useState<string[]>([])
+  const selectedIds = externalSelectedIds.length > 0 || onSelectionChange ? externalSelectedIds : internalSelectedIds
+
+  // Bulk actions state
+  const [isProcessing, setIsProcessing] = useState(false)
+
+  const updateSelection = (newIds: string[]) => {
+    if (onSelectionChange) {
+      onSelectionChange(newIds)
+    } else {
+      setInternalSelectedIds(newIds)
+    }
+  }
 
   const showRejectionReason = (article: Article) => {
     setRejectionModal({
@@ -53,25 +84,218 @@ export function ArticleListTable({ articles }: ArticleListTableProps) {
     })
   }
 
+  const buildSortHref = (column: SortColumn) => {
+    const params = new URLSearchParams(searchParams.toString())
+
+    if (sortColumn === column) {
+      // Toggle order if clicking the same column
+      params.set('order', sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      // Set new column and reset to ascending
+      params.set('sort', column)
+      params.set('order', 'asc')
+    }
+    // Reset to page 1 when changing sort
+    params.delete('page')
+
+    return `/admin/artikel?${params.toString()}`
+  }
+
+  const renderSortHeader = (column: SortColumn, label: string, className?: string) => (
+    <th className={className}>
+      <Link
+        href={buildSortHref(column)}
+        className="flex items-center gap-1 text-xs font-semibold text-neutral-500 uppercase tracking-wider hover:text-neutral-700 transition-colors"
+        tabIndex={0}
+        role="columnheader"
+        aria-sort={sortColumn === column ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
+      >
+        {label}
+        {sortColumn === column && (
+          sortOrder === 'asc' ? <ChevronUp size={14} /> : <ChevronDown size={14} />
+        )}
+      </Link>
+    </th>
+  )
+
+  // Bulk action handlers
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      updateSelection(articles.map(a => a.id))
+    } else {
+      updateSelection([])
+    }
+  }
+
+  const handleSelectOne = (id: string, checked: boolean) => {
+    if (checked) {
+      updateSelection([...selectedIds, id])
+    } else {
+      updateSelection(selectedIds.filter(sid => sid !== id))
+    }
+  }
+
+  const handleBulkAction = async (action: 'published' | 'draft' | 'archived' | 'delete') => {
+    if (selectedIds.length === 0) return
+
+    const confirmMessage = {
+      published: `Terbitkan ${selectedIds.length} artikel yang dipilih?`,
+      draft: `Kembalikan ${selectedIds.length} artikel ke draf?`,
+      archived: `Arsipkan ${selectedIds.length} artikel yang dipilih?`,
+      delete: `Hapus ${selectedIds.length} artikel yang dipilih? Tindakan ini tidak dapat dibatalkan.`,
+    }[action]
+
+    if (action === 'delete') {
+      if (!confirm(confirmMessage)) return
+    }
+
+    setIsProcessing(true)
+    try {
+      const promises = selectedIds.map(id =>
+        fetch(`/api/articles/${id}`, {
+          method: action === 'delete' ? 'DELETE' : 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: action !== 'delete' ? JSON.stringify({ status: action }) : undefined,
+        })
+      )
+
+      const results = await Promise.allSettled(promises)
+      const failures = results.filter(r => r.status === 'rejected')
+
+      if (failures.length === 0) {
+        const messages = {
+          published: 'Artikel berhasil diterbitkan.',
+          draft: 'Artikel dikembalikan ke draf.',
+          archived: 'Artikel diarsipkan.',
+          delete: 'Artikel berhasil dihapus.',
+        }
+        toast.success(messages[action])
+
+        if (action !== 'delete') {
+          // Refresh page after successful bulk action
+          window.location.reload()
+        } else {
+          window.location.reload()
+        }
+      } else {
+        toast.error(`${failures.length} artikel gagal diproses.`)
+      }
+    } catch (err) {
+      toast.error('Gagal memproses artikel.')
+    } finally {
+      setIsProcessing(false)
+      updateSelection([])
+    }
+  }
+
+  const allSelected = articles.length > 0 && selectedIds.length === articles.length
+  const someSelected = selectedIds.length > 0 && !allSelected
+
   return (
     <>
+      {/* Bulk Actions Bar */}
+      {selectedIds.length > 0 && (
+        <div className="bg-brand-50 border border-brand-200 px-5 py-3 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-medium text-brand-900">
+              {selectedIds.length} artikel dipilih
+            </span>
+            <button
+              onClick={() => updateSelection([])}
+              className="text-sm text-brand-600 hover:text-brand-800 underline"
+            >
+              Batal pilih
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => handleBulkAction('published')}
+              disabled={isProcessing}
+              className="flex items-center gap-2 px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:bg-green-400 text-white text-xs font-medium rounded-lg transition-colors"
+              title="Terbitkan"
+            >
+              <CheckCircle2 size={14} />
+              Terbitkan
+            </button>
+            <button
+              onClick={() => handleBulkAction('draft')}
+              disabled={isProcessing}
+              className="flex items-center gap-2 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 disabled:bg-amber-400 text-white text-xs font-medium rounded-lg transition-colors"
+              title="Kembalikan ke Draf"
+            >
+              Kembalikan ke Draf
+            </button>
+            <button
+              onClick={() => handleBulkAction('archived')}
+              disabled={isProcessing}
+              className="flex items-center gap-2 px-3 py-1.5 bg-neutral-600 hover:bg-neutral-700 disabled:bg-neutral-400 text-white text-xs font-medium rounded-lg transition-colors"
+              title="Arsipkan"
+            >
+              <Archive size={14} />
+              Arsipkan
+            </button>
+            <button
+              onClick={() => handleBulkAction('delete')}
+              disabled={isProcessing}
+              className="flex items-center gap-2 px-3 py-1.5 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white text-xs font-medium rounded-lg transition-colors"
+              title="Hapus"
+            >
+              <Trash2 size={14} />
+              Hapus
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-neutral-100">
-              <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider w-1/2">Artikel</th>
+              {/* Checkbox column */}
+              <th className="px-4 py-3 w-10">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  ref={(input) => {
+                    if (input) input.indeterminate = someSelected
+                  }}
+                  onChange={(e) => handleSelectAll(e.target.checked)}
+                  className="rounded border-neutral-300 cursor-pointer"
+                  aria-label="Pilih semua artikel"
+                />
+              </th>
+              {renderSortHeader('title', 'Artikel', 'text-left px-5 py-3 w-1/2')}
               <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden md:table-cell">Kategori</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden lg:table-cell">Status</th>
+              {renderSortHeader('status', 'Status', 'text-left px-4 py-3 hidden lg:table-cell')}
               <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden lg:table-cell">Statistik</th>
-              <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden xl:table-cell">Tanggal</th>
+              {renderSortHeader('created_at', 'Tanggal', 'text-left px-4 py-3 hidden xl:table-cell')}
               <th className="px-4 py-3 w-10" />
             </tr>
           </thead>
           <tbody className="divide-y divide-neutral-50">
             {articles.map((article) => {
               const badge = STATUS_BADGE[article.status] ?? STATUS_BADGE.draft
+              const isSelected = selectedIds.includes(article.id)
+
               return (
-                <tr key={article.id} className="hover:bg-neutral-25 group transition-colors">
+                <tr
+                  key={article.id}
+                  className={cn(
+                    "hover:bg-neutral-25 group transition-colors",
+                    isSelected && "bg-brand-50/50"
+                  )}
+                >
+                  {/* Checkbox */}
+                  <td className="px-4 py-3.5">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={(e) => handleSelectOne(article.id, e.target.checked)}
+                      className="rounded border-neutral-300 cursor-pointer"
+                      aria-label={`Pilih ${article.title}`}
+                    />
+                  </td>
+
                   {/* Title + thumbnail */}
                   <td className="px-5 py-3.5">
                     <div className="flex items-start gap-3">

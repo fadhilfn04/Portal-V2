@@ -6,7 +6,7 @@ import { motion } from 'framer-motion'
 import {
   LayoutDashboard, Newspaper, Tag, MessageSquare,
   Send, BarChart3, Settings, LogOut, ExternalLink,
-  ClipboardCheck, Users, UserPlus,
+  ClipboardCheck, Users, UserPlus, History,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
@@ -28,6 +28,12 @@ const BASE_NAV = [
       { label: 'Broadcast WA', href: '/admin/broadcast', icon: Send },
       { label: 'Subscribers WA', href: '/admin/whatsapp-subscribers', icon: Users },
       { label: 'Analitik', href: '/admin/analitik', icon: BarChart3 },
+    ],
+  },
+  {
+    group: 'Sistem',
+    items: [
+      { label: 'Log Aktivitas', href: '/admin/audit-logs', icon: History },
     ],
   },
   {
