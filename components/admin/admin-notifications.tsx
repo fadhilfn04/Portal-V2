@@ -118,9 +118,9 @@ export function AdminNotifications() {
     }
 
     const alerts = data.items.filter((item) => {
+      if (item.status !== 'pending_review') return false
       const prevStatus = seenStatusesRef.current!.get(item.id)
-      if (!prevStatus) return true
-      return prevStatus !== 'pending_review' && item.status === 'pending_review'
+      return prevStatus !== 'pending_review'
     })
 
     // Sync map with latest statuses
@@ -130,25 +130,16 @@ export function AdminNotifications() {
 
     alerts.forEach((item) => {
       const source = item.branch_name ?? item.author_name ?? 'Cabang'
-      toast.info(
-        item.status === 'pending_review'
-          ? `Berita menunggu review dari ${source}`
-          : `Berita baru dari ${source}`,
-        {
-          description: item.title,
-          duration: 6000,
-          action: {
-            label: item.status === 'pending_review' ? 'Tinjau' : 'Lihat',
-            onClick: () => {
-              router.push(
-                item.status === 'pending_review'
-                  ? '/admin/approval'
-                  : `/admin/artikel/${item.id}/edit`
-              )
-            },
+      toast.info(`Berita menunggu review dari ${source}`, {
+        description: item.title,
+        duration: 6000,
+        action: {
+          label: 'Tinjau',
+          onClick: () => {
+            router.push('/admin/approval')
           },
-        }
-      )
+        },
+      })
     })
   }, [data, router])
 

@@ -30,7 +30,7 @@ export async function GET() {
     supabase
       .from('articles_with_author')
       .select('id, title, status, branch_name, author_name, created_at, updated_at')
-      .in('status', ['pending_review', 'draft', 'published'])
+      .eq('status', 'pending_review')
       .order('updated_at', { ascending: false })
       .limit(10),
   ])
