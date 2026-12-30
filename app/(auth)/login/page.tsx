@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
@@ -144,8 +145,8 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
-                  tabIndex={-1}
+                  aria-label={showPassword ? 'Sembunyikan password' : 'Lihat password'}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-neutral-500 hover:text-neutral-700"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
@@ -171,7 +172,16 @@ function LoginForm() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-neutral-400 mt-6">
+        <div className="text-center mt-5">
+          <Link
+            href="/"
+            className="text-sm font-medium text-brand-600 hover:text-brand-700 hover:underline transition-colors"
+          >
+            ← Kembali ke Portal
+          </Link>
+        </div>
+
+        <p className="text-center text-xs text-neutral-500 mt-4">
           © {new Date().getFullYear()} PeduaTel — Persatuan Pensiunan Telekomunikasi Indonesia
         </p>
       </div>

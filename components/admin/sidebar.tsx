@@ -46,9 +46,10 @@ const BASE_NAV = [
 
 interface AdminSidebarProps {
   userRole?: string
+  onNavigate?: () => void
 }
 
-export function AdminSidebar({ userRole }: AdminSidebarProps) {
+export function AdminSidebar({ userRole, onNavigate }: AdminSidebarProps) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
@@ -86,7 +87,7 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
         </div>
         <div>
           <p className="font-bold text-white font-heading text-sm leading-none">PeduaTel</p>
-          <p className="text-[10px] text-white/50 leading-none mt-0.5 uppercase tracking-wider">Admin Panel</p>
+          <p className="text-[11px] text-white/70 leading-none mt-0.5 uppercase tracking-wider">Admin Panel</p>
         </div>
       </div>
 
@@ -96,7 +97,7 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-between px-3 py-2 text-xs text-white/50 hover:text-white/80 hover:bg-white/5 rounded-lg transition-colors"
+          className="flex items-center justify-between px-3 py-2 text-xs text-white/75 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
         >
           <span>Lihat Portal</span>
           <ExternalLink size={12} />
@@ -107,7 +108,7 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
       <nav className="flex-1 px-3 py-2 overflow-y-auto">
         {navItems.map((group) => (
           <div key={group.group} className="mb-5">
-            <p className="px-3 mb-1.5 text-[10px] font-bold text-white/40 uppercase tracking-widest">
+            <p className="px-3 mb-1.5 text-[11px] font-bold text-white/65 uppercase tracking-widest">
               {group.group}
             </p>
             <ul className="space-y-0.5">
@@ -117,11 +118,12 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      onClick={() => onNavigate?.()}
                       className={cn(
                         'flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all',
                         active
                           ? 'bg-white/15 text-white'
-                          : 'text-white/60 hover:bg-white/8 hover:text-white/90'
+                          : 'text-white/80 hover:bg-white/10 hover:text-white'
                       )}
                     >
                       <item.icon size={17} />
@@ -145,7 +147,7 @@ export function AdminSidebar({ userRole }: AdminSidebarProps) {
       <div className="p-3 border-t border-white/10">
         <button
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white/60 hover:bg-white/8 hover:text-white transition-all"
+          className="flex w-full items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-all"
         >
           <LogOut size={17} />
           <span>Keluar</span>

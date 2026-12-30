@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import {
   Newspaper, Eye, Heart, MessageSquare, Plus,
-  TrendingUp, Clock, CheckCircle2, AlertCircle,
+  TrendingUp, Clock, CheckCircle2, AlertCircle, Send, Tag,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { formatRelative } from '@/lib/utils/format-date'
@@ -85,14 +85,14 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Page header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-neutral-900 font-heading">Dashboard</h1>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-neutral-900 font-heading">Dashboard</h1>
           <p className="text-sm text-neutral-500 mt-0.5">Selamat datang di panel administrasi Portal PeduaTel</p>
         </div>
         <Link
           href="/admin/artikel/baru"
-          className="flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold rounded-xl transition-colors shadow-sm shrink-0"
         >
           <Plus size={16} />
           Artikel Baru
@@ -232,18 +232,18 @@ export default async function AdminDashboardPage() {
       {/* Quick actions */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Tulis Artikel', href: '/admin/artikel/baru', icon: Plus, color: 'bg-brand-600 text-white' },
-          { label: 'Moderasi Komentar', href: '/admin/komentar', icon: MessageSquare, color: 'bg-neutral-100 text-neutral-700' },
-          { label: 'Broadcast WA', href: '/admin/broadcast', icon: TrendingUp, color: 'bg-green-500 text-white' },
-          { label: 'Kelola Kategori', href: '/admin/kategori', icon: Newspaper, color: 'bg-neutral-100 text-neutral-700' },
+          { label: 'Tulis Artikel', href: '/admin/artikel/baru', icon: Plus, color: 'bg-brand-600 hover:bg-brand-700 text-white' },
+          { label: 'Moderasi Komentar', href: '/admin/komentar', icon: MessageSquare, color: 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800' },
+          { label: 'Broadcast WA', href: '/admin/broadcast', icon: Send, color: 'bg-green-700 hover:bg-green-800 text-white' },
+          { label: 'Kelola Kategori', href: '/admin/kategori', icon: Tag, color: 'bg-neutral-100 hover:bg-neutral-200 text-neutral-800' },
         ].map((action) => (
           <Link
             key={action.label}
             href={action.href}
-            className={`flex items-center gap-3 p-4 rounded-xl font-medium text-sm transition-all hover:opacity-90 ${action.color}`}
+            className={`flex items-center gap-3 p-4 rounded-xl font-semibold text-sm transition-colors ${action.color}`}
           >
-            <action.icon size={18} />
-            {action.label}
+            <action.icon size={18} className="shrink-0" />
+            <span>{action.label}</span>
           </Link>
         ))}
       </div>

@@ -58,7 +58,7 @@ async function fetchAnalytics() {
 
 const STAT_CARDS = (stats: Awaited<ReturnType<typeof fetchAnalytics>>['stats']) => [
   { label: 'Artikel Terbit',  value: stats.totalArticles.toLocaleString('id-ID'),  icon: Newspaper,    color: '#1a3c6e', bg: '#f0f5ff' },
-  { label: 'Total Ditonton',  value: stats.totalViews > 999 ? `${(stats.totalViews/1000).toFixed(1)}k` : stats.totalViews.toLocaleString('id-ID'), icon: Eye, color: '#0284c7', bg: '#f0f9ff' },
+  { label: 'Total Dibaca',  value: stats.totalViews > 999 ? `${(stats.totalViews/1000).toFixed(1)}k` : stats.totalViews.toLocaleString('id-ID'), icon: Eye, color: '#0284c7', bg: '#f0f9ff' },
   { label: 'Total Suka',      value: stats.totalLikes.toLocaleString('id-ID'),     icon: Heart,        color: '#e31837', bg: '#fff1f2' },
   { label: 'Total Komentar',  value: stats.totalComments.toLocaleString('id-ID'),  icon: MessageSquare,color: '#059669', bg: '#f0fdf4' },
 ]
@@ -115,9 +115,9 @@ export default function AnalitikPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Monthly views */}
         <div className="bg-white rounded-2xl border border-neutral-150 p-6">
-          <h2 className="text-sm font-bold text-neutral-900 mb-4 font-heading">Views per Bulan</h2>
+          <h2 className="text-sm font-bold text-neutral-900 mb-4 font-heading">Pembaca per Bulan</h2>
           {monthlyViews.length === 0 ? (
-            <div className="flex items-center justify-center h-40 text-neutral-400 text-sm">Belum ada data views</div>
+            <div className="flex items-center justify-center h-40 text-neutral-500 text-sm">Belum ada data pembaca</div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={monthlyViews} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
@@ -126,7 +126,7 @@ export default function AnalitikPage() {
                 <YAxis tick={{ fontSize: 11, fill: '#9aa3b5' }} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e5eb' }}
-                  formatter={(v) => [typeof v === 'number' ? v.toLocaleString('id-ID') : String(v ?? ''), 'Views']}
+                  formatter={(v) => [typeof v === 'number' ? v.toLocaleString('id-ID') : String(v ?? ''), 'Dibaca']}
                 />
                 <Line type="monotone" dataKey="views" stroke="#1a3c6e" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
               </LineChart>
@@ -168,7 +168,7 @@ export default function AnalitikPage() {
                 <th className="text-left px-5 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">#</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">Artikel</th>
                 <th className="text-left px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden md:table-cell">Kategori</th>
-                <th className="text-right px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">Views</th>
+                <th className="text-right px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider">Dibaca</th>
                 <th className="text-right px-4 py-3 text-xs font-semibold text-neutral-500 uppercase tracking-wider hidden sm:table-cell">Suka</th>
               </tr>
             </thead>

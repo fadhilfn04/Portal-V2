@@ -313,7 +313,7 @@ export function ArticleListTable({
                           {article.title}
                         </p>
                         {article.excerpt && (
-                          <p className="text-xs text-neutral-400 line-clamp-1 mt-0.5">{article.excerpt}</p>
+                          <p className="text-xs text-neutral-500 line-clamp-1 mt-0.5">{article.excerpt}</p>
                         )}
                       </div>
                     </div>
@@ -323,7 +323,7 @@ export function ArticleListTable({
                   <td className="px-4 py-3.5 hidden md:table-cell">
                     {article.category_name ? (
                       <span
-                        className="px-2 py-0.5 text-xs font-semibold rounded-full"
+                        className="inline-block whitespace-nowrap px-2.5 py-0.5 text-xs font-semibold rounded-full"
                         style={{ backgroundColor: `${article.category_color ?? '#1a3c6e'}18`, color: article.category_color ?? '#1a3c6e' }}
                       >
                         {article.category_name}

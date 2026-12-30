@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { AdminSidebar } from '@/components/admin/sidebar'
+import { AdminShell } from '@/components/admin/admin-shell'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -22,29 +22,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect('/login?error=not-approved')
   }
 
+  const displayName = profile.full_name ?? user.email ?? 'Admin'
+  const avatarInitial = displayName.charAt(0).toUpperCase()
+
   return (
-    <div className="flex h-screen bg-neutral-100 overflow-hidden">
-      {/* Sidebar */}
-      <AdminSidebar userRole={profile.role} />
-
-      {/* Main content */}
-      <div className="flex flex-col flex-1 min-w-0 overflow-auto">
-        {/* Top bar */}
-        <header className="sticky top-0 z-50 flex items-center justify-between h-14 px-6 bg-white border-b border-neutral-200">
-          <div />
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-neutral-600">
-              Halo, <span className="font-semibold text-neutral-900">{profile.full_name ?? user.email}</span>
-            </span>
-            <div className="h-8 w-8 rounded-full bg-brand-600 flex items-center justify-center text-white text-sm font-bold">
-              {(profile.full_name ?? user.email ?? 'A').charAt(0).toUpperCase()}
-            </div>
-          </div>
-        </header>
-
-        {/* Page content */}
-        <main className="flex-1 p-6 lg:p-8">{children}</main>
-      </div>
-    </div>
+    <AdminShell
+      userRole={profile.role}
+      displayName={displayName}
+      avatarInitial={avatarInitial}
+    >
+      {children}
+    </AdminShell>
   )
 }

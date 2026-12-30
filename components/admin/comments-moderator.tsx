@@ -181,10 +181,10 @@ function CommentCard({
             <div>
               <span className="text-sm font-semibold text-neutral-800">{comment.name}</span>
               {comment.email && (
-                <span className="ml-2 text-xs text-neutral-400">{comment.email}</span>
+                <span className="ml-2 text-xs text-neutral-500">{comment.email}</span>
               )}
             </div>
-            <span className="ml-auto text-xs text-neutral-400">
+            <span className="ml-auto text-xs text-neutral-500" suppressHydrationWarning>
               {formatDateTime(comment.created_at)}
             </span>
           </div>
