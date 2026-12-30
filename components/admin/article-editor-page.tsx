@@ -294,13 +294,13 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
       <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main Editor — 2/3 */}
         <div className="lg:col-span-2 space-y-4">
-          {/* Title Section */}
-          <div className="bg-white rounded-2xl border border-neutral-150 p-5 space-y-4">
+          {/* Title + inline compact slug */}
+          <div className="bg-white rounded-2xl border border-neutral-150 p-5 space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-sm font-semibold text-neutral-700 flex items-center gap-1">
                 Judul Artikel <span className="text-error-500">*</span>
               </label>
-              <span className="text-xs text-neutral-400">{title.length}/200 karakter</span>
+              <span className="text-xs text-neutral-500">{title.length}/200 karakter</span>
             </div>
             <input
               type="text"
@@ -309,62 +309,54 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
               className="w-full px-4 py-3 text-xl font-bold text-neutral-900 placeholder-neutral-300 border border-neutral-200 rounded-xl focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 transition-all"
             />
             {errors.title && (
-              <p className="text-xs text-error-600 mt-1">{errors.title.message}</p>
+              <p className="text-xs text-error-600">{errors.title.message}</p>
             )}
-          </div>
 
-          {/* URL/Slug Section */}
-          <div className="bg-white rounded-2xl border border-neutral-150 p-5">
-            <label className="text-sm font-semibold text-neutral-700 flex items-center gap-2">
-              URL Artikel (Slug)
-              <span className="text-xs font-normal text-neutral-400">— Otomatis dari judul</span>
-            </label>
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-sm text-neutral-400 bg-neutral-100 px-3 py-2 rounded-lg font-mono">
-                /artikel/
-              </span>
-              <div className="flex-1 relative">
+            {/* Compact inline URL/Slug */}
+            <div className="pt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
+              <span className="font-mono text-neutral-500 shrink-0">/artikel/</span>
+              <div className="flex-1 min-w-[180px] relative">
                 <input
                   type="text"
                   placeholder="url-artikel"
+                  aria-label="URL Artikel (Slug)"
                   {...register('slug')}
                   onChange={handleSlugChange}
                   disabled={slugLocked && !slugManuallyEdited}
                   className={cn(
-                    'w-full px-4 py-2 text-sm font-mono border rounded-lg pr-10',
+                    'w-full px-2.5 py-1.5 text-xs font-mono border rounded-lg pr-8',
                     slugLocked && !slugManuallyEdited
-                      ? 'bg-neutral-50 text-neutral-500 border-neutral-200'
-                      : 'bg-white text-brand-600 border-neutral-200 focus:border-brand-400 focus:ring-2 focus:ring-brand-100'
+                      ? 'bg-neutral-50 text-neutral-600 border-neutral-200'
+                      : 'bg-white text-brand-600 border-neutral-300 focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100'
                   )}
                 />
                 {!slugLocked && !slugManuallyEdited && (
                   <button
                     type="button"
                     onClick={() => setSlugLocked(true)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-neutral-600 transition-colors"
+                    aria-label="Kunci URL artikel"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-neutral-500 hover:text-neutral-700 transition-colors"
                     title="Kunci slug"
                   >
-                    <Check size={14} />
+                    <Check size={13} />
                   </button>
                 )}
                 {(slugLocked || slugManuallyEdited) && (
                   <button
                     type="button"
                     onClick={handleSlugEdit}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-neutral-400 hover:text-brand-600 transition-colors"
-                    title={slugManuallyEdited ? 'Slug diedit manual' : 'Buka kunci slug'}
+                    aria-label="Edit URL artikel secara manual"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-neutral-500 hover:text-brand-600 transition-colors"
+                    title={slugManuallyEdited ? 'Slug diedit manual' : 'Edit URL manual'}
                   >
-                    <Pencil size={14} />
+                    <Pencil size={13} />
                   </button>
                 )}
               </div>
+              {errors.slug && (
+                <p className="w-full text-xs text-error-600">{errors.slug.message}</p>
+              )}
             </div>
-            <p className="text-xs text-neutral-400 mt-2">
-              {slugManuallyEdited ? 'Slug telah diedit secara manual' : 'Slug otomatis dibuat dari judul dan dapat diedit dengan klik ikon pensil'}
-            </p>
-            {errors.slug && (
-              <p className="text-xs text-error-600 mt-1">{errors.slug.message}</p>
-            )}
           </div>
 
           {/* Excerpt Section */}
@@ -373,16 +365,16 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
               <label className="text-sm font-semibold text-neutral-700">
                 Ringkasan (Excerpt)
               </label>
-              <span className="text-xs text-neutral-400">Opsional</span>
+              <span className="text-xs text-neutral-500">Opsional</span>
             </div>
             <textarea
               rows={2}
-              placeholder="Tulis ringkasan singkat yang akan muncul di daftar artikel dan SEO…"
+              placeholder="Tulis ringkasan singkat untuk kartu berita & preview WhatsApp…"
               {...register('excerpt')}
-              className="w-full px-4 py-3 text-sm text-neutral-600 placeholder-neutral-300 border border-neutral-200 rounded-xl focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 resize-none transition-all"
+              className="w-full px-4 py-3 text-sm text-neutral-700 placeholder-neutral-400 border border-neutral-200 rounded-xl focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 resize-none transition-all"
             />
-            <p className="text-xs text-neutral-400 mt-1.5">
-              Ringkasan akan tampil di halaman daftar artikel dan membantu SEO.
+            <p className="text-xs text-neutral-500 mt-1.5">
+              Tampil di kartu daftar berita dan pesan broadcast WhatsApp.
             </p>
           </div>
 
@@ -625,29 +617,6 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
               </div>
             </div>
           )}
-
-          {/* SEO Settings */}
-          <div className="bg-white rounded-2xl border border-neutral-150 p-5 space-y-3">
-            <h3 className="text-sm font-bold text-neutral-900 font-heading">SEO</h3>
-            <div>
-              <label className="block text-xs font-semibold text-neutral-600 mb-1.5">Meta Title</label>
-              <input
-                type="text"
-                placeholder="Judul untuk mesin pencari"
-                {...register('meta_title')}
-                className="w-full h-9 px-3 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 transition-all"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-neutral-600 mb-1.5">Meta Description</label>
-              <textarea
-                rows={3}
-                placeholder="Deskripsi singkat untuk mesin pencari"
-                {...register('meta_description')}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-neutral-200 bg-white focus:outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100 resize-none transition-all"
-              />
-            </div>
-          </div>
         </div>
       </form>
     </div>
