@@ -47,6 +47,7 @@ export function Header({ categories }: HeaderProps) {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const navRef = useRef<HTMLElement>(null)
+  const hoveredDropdownRef = useRef<string | null>(null)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
@@ -133,17 +134,33 @@ export function Header({ categories }: HeaderProps) {
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={() => item.children && setOpenDropdown(item.label)}
-                  onMouseLeave={() => item.children && setOpenDropdown(null)}
+                  onMouseEnter={() => {
+                    if (item.children) {
+                      hoveredDropdownRef.current = item.label
+                      setOpenDropdown(item.label)
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (item.children) {
+                      hoveredDropdownRef.current = null
+                      setOpenDropdown(null)
+                    }
+                  }}
                 >
                   {item.children ? (
                     <button
                       type="button"
                       aria-haspopup="menu"
                       aria-expanded={openDropdown === item.label}
-                      onClick={() =>
+                      onClick={() => {
+                        // If hover just opened this menu, keep it open on click instead of closing immediately
+                        if (hoveredDropdownRef.current === item.label && openDropdown === item.label) {
+                          hoveredDropdownRef.current = null
+                          return
+                        }
+                        hoveredDropdownRef.current = null
                         setOpenDropdown((prev) => (prev === item.label ? null : item.label))
-                      }
+                      }}
                       className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-neutral-700 hover:text-brand-600 rounded-lg hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
                     >
                       {item.label}
@@ -266,7 +283,7 @@ export function Header({ categories }: HeaderProps) {
       </header>
 
       {/* Category bar (non-sticky so mobile/laptop readers keep maximum reading area) */}
-      <div className="border-b border-neutral-150 bg-neutral-25 overflow-x-auto">
+      <div className="border-b border-neutral-150 bg-neutral-25 overflow-x-auto no-scrollbar">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-1.5 py-2.5 whitespace-nowrap">
             <span className="text-xs text-neutral-500 font-medium mr-1">Kategori:</span>

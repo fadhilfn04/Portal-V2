@@ -17,14 +17,18 @@ export function HeroSection({ featured, secondary = [] }: HeroSectionProps) {
     <section className="py-8 lg:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Main Hero — 8 cols */}
-          <div className="lg:col-span-8">
+          {/* Main Hero — full width when no secondary articles */}
+          <div className={secondary.length > 0 ? 'lg:col-span-8' : 'lg:col-span-12'}>
             <Link
               href={`/artikel/${featured.slug}`}
               className="group block w-full rounded-2xl lg:rounded-3xl overflow-hidden bg-white md:bg-neutral-200 border border-neutral-150 md:border-0 shadow-md md:shadow-xl"
             >
               {/* Image wrapper: clean aspect on mobile, overlay container on md+ */}
-              <div className="relative w-full aspect-[16/9] lg:aspect-[16/10] bg-neutral-200 overflow-hidden">
+              <div
+                className={`relative w-full aspect-[16/9] bg-neutral-200 overflow-hidden ${
+                  secondary.length > 0 ? 'lg:aspect-[16/10]' : 'lg:aspect-[21/9]'
+                }`}
+              >
                 {featured.cover_image ? (
                   <Image
                     src={featured.cover_image}
@@ -48,7 +52,7 @@ export function HeroSection({ featured, secondary = [] }: HeroSectionProps) {
                       name={featured.category_name}
                       color={featured.category_color ?? '#1a3c6e'}
                       size="sm"
-                      className="shadow-sm bg-white/95"
+                      variant="overlay"
                     />
                   </div>
                 )}
@@ -111,9 +115,9 @@ export function HeroSection({ featured, secondary = [] }: HeroSectionProps) {
                 <p className="text-xs font-medium text-neutral-500">
                   {formatDate(featured.published_at)}
                 </p>
-                <h1 className="text-xl font-extrabold text-neutral-900 group-hover:text-brand-600 leading-snug font-heading transition-colors">
+                <p className="text-xl font-extrabold text-neutral-900 group-hover:text-brand-600 leading-snug font-heading transition-colors">
                   {featured.title}
-                </h1>
+                </p>
                 {featured.excerpt && (
                   <p className="text-sm text-neutral-600 leading-relaxed line-clamp-2">
                     {featured.excerpt}

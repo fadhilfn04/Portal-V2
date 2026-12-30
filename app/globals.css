@@ -129,58 +129,66 @@
 }
 
 /* ================================================================
-   BASE STYLES
+   BASE STYLES (wrapped in @layer base so Tailwind v4 utilities win)
    ================================================================ */
 
-*, *::before, *::after {
-  box-sizing: border-box;
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    font-size: 16px; /* Base for rem calculations */
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-neutral-25);
+    color: var(--color-neutral-900);
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+
+  /* Focus styles — accessible but not intrusive */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: var(--radius-xs);
+  }
+
+  /* Selection color */
+  ::selection {
+    background-color: color-mix(in oklch, var(--color-brand-600) 20%, transparent);
+    color: var(--color-brand-900);
+  }
+
+  /* Smooth image rendering */
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Typography base defaults — utilities like text-white can override */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    color: var(--color-neutral-900);
+  }
 }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
-  font-size: 16px; /* Base for rem calculations */
+/* Utility to hide scrollbar track on horizontal pill bars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-neutral-25);
-  color: var(--color-neutral-900);
-  line-height: 1.6;
-  min-height: 100dvh;
-}
-
-/* Focus styles — accessible but not intrusive */
-:focus-visible {
-  outline: 2px solid var(--color-brand-600);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
-}
-
-/* Selection color */
-::selection {
-  background-color: color-mix(in oklch, var(--color-brand-600) 20%, transparent);
-  color: var(--color-brand-900);
-}
-
-/* Smooth image rendering */
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-/* ================================================================
-   TYPOGRAPHY SCALE
-   ================================================================ */
-
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--color-neutral-900);
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* ================================================================

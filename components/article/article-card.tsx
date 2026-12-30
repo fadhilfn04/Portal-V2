@@ -125,7 +125,7 @@ export function ArticleCard({
               name={article.category_name}
               color={article.category_color ?? '#1a3c6e'}
               size="sm"
-              className="shadow-sm"
+              variant="overlay"
             />
           </div>
         )}
