@@ -15,7 +15,7 @@ const NAV_ITEMS = [
     href: '/artikel',
     children: [
       { label: 'Berita Pusat', href: '/kategori/berita-pusat' },
-      { label: 'Berita Daerah', href: '/kategori/berita-daerah' },
+      { label: 'Berita Cabang', href: '/kategori/berita-daerah' },
       { label: 'Pengumuman', href: '/kategori/pengumuman' },
       { label: 'Semua Berita', href: '/artikel' },
     ],

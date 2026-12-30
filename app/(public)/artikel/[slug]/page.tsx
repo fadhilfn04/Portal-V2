@@ -11,6 +11,7 @@ import { ShareButtons } from '@/components/article/share-buttons'
 import { CommentSection } from '@/components/article/comment-section'
 import { PhotoCollage } from '@/components/article/image-gallery'
 import { ArticleReader } from '@/components/article/article-reader'
+import { ViewTracker } from '@/components/article/view-tracker'
 import { ArticleCard } from '@/components/article/article-card'
 import { formatDate, formatRelative } from '@/lib/utils/format-date'
 import type { ArticleWithRelations, Comment, ArticleListItem } from '@/lib/types'
@@ -205,6 +206,7 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
             })()}
 
             {/* Article content with accessible font-size controls */}
+            <ViewTracker articleId={article.id} />
             <ArticleReader html={article.content_html} />
 
             {/* Tags */}

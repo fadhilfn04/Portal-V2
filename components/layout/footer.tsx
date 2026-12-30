@@ -10,7 +10,7 @@ const FOOTER_LINKS = {
   ],
   kategori: [
     { label: 'Berita Pusat', href: '/kategori/berita-pusat' },
-    { label: 'Berita Daerah', href: '/kategori/berita-daerah' },
+    { label: 'Berita Cabang', href: '/kategori/berita-daerah' },
     { label: 'Kesehatan', href: '/kategori/kesehatan' },
     { label: 'Dapen Telkom', href: '/kategori/dapen-telkom' },
     { label: 'Pengumuman', href: '/kategori/pengumuman' },
