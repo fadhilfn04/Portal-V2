@@ -96,10 +96,12 @@ export function HeroSection({ featured, secondary = [] }: HeroSectionProps) {
                         <Clock size={12} />
                         {featured.reading_time} menit baca
                       </span>
-                      <span className="flex items-center gap-1">
-                        <Eye size={12} />
-                        {featured.view_count.toLocaleString('id-ID')} dilihat
-                      </span>
+                      {featured.view_count > 0 && (
+                        <span className="flex items-center gap-1">
+                          <Eye size={12} />
+                          {featured.view_count.toLocaleString('id-ID')} dilihat
+                        </span>
+                      )}
                     </div>
 
                     <div className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-white bg-white/20 group-hover:bg-white/30 border border-white/30 rounded-full px-3.5 py-1.5 transition-all">
@@ -129,10 +131,12 @@ export function HeroSection({ featured, secondary = [] }: HeroSectionProps) {
                       <Clock size={12} />
                       {featured.reading_time} mnt baca
                     </span>
-                    <span className="flex items-center gap-1">
-                      <Eye size={12} />
-                      {featured.view_count.toLocaleString('id-ID')}
-                    </span>
+                    {featured.view_count > 0 && (
+                      <span className="flex items-center gap-1">
+                        <Eye size={12} />
+                        {featured.view_count.toLocaleString('id-ID')}
+                      </span>
+                    )}
                   </div>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
                     Baca Selengkapnya

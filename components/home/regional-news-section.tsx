@@ -8,13 +8,9 @@ interface RegionalNewsSectionProps {
   articles: ArticleListItem[]
 }
 
-const REGIONS = [
-  'Jakarta', 'Jawa Barat', 'Jawa Tengah', 'Jawa Timur',
-  'Sumatera', 'Kalimantan', 'Sulawesi', 'Bali & NTB',
-]
-
 export function RegionalNewsSection({ articles }: RegionalNewsSectionProps) {
   if (articles.length === 0) return null
+  const sectionLabel = articles[0]?.category_name ?? 'Berita Daerah'
 
   return (
     <section className="py-10 lg:py-14">
@@ -26,7 +22,7 @@ export function RegionalNewsSection({ articles }: RegionalNewsSectionProps) {
               Regional
             </p>
             <h2 className="text-2xl lg:text-3xl font-extrabold text-neutral-900 font-heading">
-              Berita Daerah
+              {sectionLabel}
             </h2>
           </div>
           <Link
@@ -68,7 +64,7 @@ export function RegionalNewsSection({ articles }: RegionalNewsSectionProps) {
                   <div className="flex items-center gap-1.5 mb-2">
                     <MapPin size={11} style={{ color: article.category_color ?? '#0284c7' }} />
                     <span
-                      className="text-[11px] font-semibold"
+                      className="text-xs font-semibold"
                       style={{ color: article.category_color ?? '#0284c7' }}
                     >
                       {article.category_name}
@@ -78,7 +74,7 @@ export function RegionalNewsSection({ articles }: RegionalNewsSectionProps) {
                 <h3 className="text-sm font-bold text-neutral-800 group-hover:text-brand-600 line-clamp-3 leading-snug transition-colors mb-3">
                   {article.title}
                 </h3>
-                <div className="flex items-center gap-2 text-[11px] text-neutral-400">
+                <div className="flex items-center gap-2 text-xs text-neutral-500">
                   <Clock size={11} />
                   <span>{article.reading_time} mnt</span>
                   <span>·</span>
@@ -95,7 +91,7 @@ export function RegionalNewsSection({ articles }: RegionalNewsSectionProps) {
             href="/kategori/berita-daerah"
             className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-brand-600 border-2 border-brand-200 rounded-xl hover:bg-brand-50 transition-colors"
           >
-            Lihat Semua Berita Daerah <ArrowRight size={16} />
+            Lihat Semua {sectionLabel} <ArrowRight size={16} />
           </Link>
         </div>
       </div>

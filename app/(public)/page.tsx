@@ -50,14 +50,14 @@ async function getHomepageData() {
       .order('view_count', { ascending: false })
       .limit(6),
 
-    // Regional news
+    // Regional news (fetch extra so we can deduplicate against Latest News)
     supabase
       .from('articles_with_author')
       .select()
       .eq('status', 'published')
       .eq('category_slug', 'berita-daerah')
       .order('published_at', { ascending: false })
-      .limit(4),
+      .limit(12),
 
     // Calendar events for current month (articles with event_date set)
     supabase
@@ -70,12 +70,17 @@ async function getHomepageData() {
       .order('event_date', { ascending: true }),
   ])
 
+  const latest = (latestRes.data as ArticleListItem[]) ?? []
+  const latestIds = new Set(latest.map((a) => a.id))
+  const regionalAll = (regionalRes.data as ArticleListItem[]) ?? []
+  const regionalUnique = regionalAll.filter((a) => !latestIds.has(a.id)).slice(0, 4)
+
   return {
     featured: (featuredRes.data?.[0] as ArticleListItem) ?? null,
     featuredSecondary: (featuredRes.data?.slice(1) as ArticleListItem[]) ?? [],
-    latest: (latestRes.data as ArticleListItem[]) ?? [],
+    latest,
     popular: (popularRes.data as ArticleListItem[]) ?? [],
-    regional: (regionalRes.data as ArticleListItem[]) ?? [],
+    regional: regionalUnique,
     events: (eventsRes.data as ArticleListItem[]) ?? [],
   }
 }

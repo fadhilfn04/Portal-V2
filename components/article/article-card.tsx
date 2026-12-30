@@ -183,12 +183,14 @@ export function ArticleCard({
               <Clock size={12} />
               {article.reading_time} mnt
             </span>
-            <span className="flex items-center gap-1">
-              <Eye size={12} />
-              {article.view_count > 999
-                ? `${(article.view_count / 1000).toFixed(1)}k`
-                : article.view_count}
-            </span>
+            {article.view_count > 0 && (
+              <span className="flex items-center gap-1">
+                <Eye size={12} />
+                {article.view_count > 999
+                  ? `${(article.view_count / 1000).toFixed(1)}k`
+                  : article.view_count}
+              </span>
+            )}
           </div>
         </div>
       </div>

@@ -56,16 +56,20 @@ export function PopularArticlesSection({ articles }: PopularArticlesSectionProps
                   {article.title}
                 </h3>
                 <div className="flex items-center gap-3 text-xs text-neutral-500">
-                  <span className="flex items-center gap-1">
-                    <Eye size={11} />
-                    {article.view_count > 999
-                      ? `${(article.view_count / 1000).toFixed(1)}k`
-                      : article.view_count}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Heart size={11} />
-                    {article.like_count}
-                  </span>
+                  {article.view_count > 0 && (
+                    <span className="flex items-center gap-1">
+                      <Eye size={11} />
+                      {article.view_count > 999
+                        ? `${(article.view_count / 1000).toFixed(1)}k`
+                        : article.view_count}
+                    </span>
+                  )}
+                  {article.like_count > 0 && (
+                    <span className="flex items-center gap-1">
+                      <Heart size={11} />
+                      {article.like_count}
+                    </span>
+                  )}
                   <span className="flex items-center gap-1">
                     <Clock size={11} />
                     {article.reading_time} mnt
