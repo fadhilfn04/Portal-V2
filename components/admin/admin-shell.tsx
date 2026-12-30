@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
 import { AdminSidebar } from '@/components/admin/sidebar'
+import { AdminNotifications } from '@/components/admin/admin-notifications'
 
 interface AdminShellProps {
   userRole?: string
@@ -104,6 +105,7 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            {userRole === 'super_admin' && <AdminNotifications />}
             <span className="text-sm text-neutral-600 hidden sm:inline">
               Halo, <span className="font-semibold text-neutral-900">{displayName}</span>
             </span>

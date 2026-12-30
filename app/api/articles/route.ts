@@ -19,6 +19,7 @@ export async function GET(req: NextRequest) {
 
   // Authorization check: only logged-in users can filter by non-published status
   let effectiveStatus = status
+  let scopedBranchId: string | null = null
   if (status !== 'published') {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) {
@@ -27,13 +28,15 @@ export async function GET(req: NextRequest) {
     } else {
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role')
+        .select('role, branch_id')
         .eq('id', user.id)
         .single()
 
       // Only admin, super_admin, and editor can view non-published articles
       if (!profile || !['admin', 'super_admin', 'editor'].includes(profile.role)) {
         effectiveStatus = 'published'
+      } else if (profile.role !== 'super_admin' && profile.branch_id) {
+        scopedBranchId = profile.branch_id
       }
     }
   }
@@ -45,6 +48,7 @@ export async function GET(req: NextRequest) {
     .order('published_at', { ascending: false })
     .range(offset, offset + limit - 1)
 
+  if (scopedBranchId) query = query.eq('branch_id', scopedBranchId)
   if (category) query = query.eq('category_slug', category)
   if (featured === 'true') query = query.eq('is_featured', true)
 
@@ -69,7 +73,7 @@ export async function POST(req: NextRequest) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, id')
+    .select('role, id, branch_id')
     .eq('id', user.id)
     .single()
 
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
       status: effectiveStatus,
       reading_time: readingTime,
       author_id: profile.id,
+      branch_id: profile.branch_id ?? null,
       published_at: effectiveStatus === 'published'
         ? articleData.published_at || new Date().toISOString()
         : null,

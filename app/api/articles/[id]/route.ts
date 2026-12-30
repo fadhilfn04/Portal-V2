@@ -14,13 +14,17 @@ export async function GET(_req: NextRequest, { params }: Params) {
   // Check if user is authenticated
   const { data: { user } } = await supabase.auth.getUser()
   let allowUnpublished = false
+  let viewerRole: string | null = null
+  let viewerBranchId: string | null = null
 
   if (user) {
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, branch_id')
       .eq('id', user.id)
       .single()
+    viewerRole = profile?.role ?? null
+    viewerBranchId = profile?.branch_id ?? null
     allowUnpublished = !!profile && ['admin', 'super_admin', 'editor'].includes(profile.role)
   }
 
@@ -39,6 +43,16 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
   if (error || !data) return NextResponse.json({ error: 'Artikel tidak ditemukan' }, { status: 404 })
 
+  // Branch isolation for non-published articles
+  if (
+    data.status !== 'published' &&
+    viewerRole !== 'super_admin' &&
+    viewerBranchId &&
+    data.branch_id !== viewerBranchId
+  ) {
+    return NextResponse.json({ error: 'Anda tidak memiliki akses ke artikel cabang lain.' }, { status: 403 })
+  }
+
   const { data: tags } = await supabase
     .from('article_tags')
     .select('tag')
@@ -56,12 +70,31 @@ export async function PUT(req: NextRequest, { params }: Params) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, branch_id')
     .eq('id', user.id)
     .single()
 
   if (!profile || !['admin', 'super_admin', 'editor'].includes(profile.role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  // Fetch existing article for ownership/branch check
+  const { data: existingArticle } = await supabase
+    .from('articles')
+    .select('status, title, branch_id')
+    .eq('id', id)
+    .single()
+
+  if (!existingArticle) {
+    return NextResponse.json({ error: 'Artikel tidak ditemukan' }, { status: 404 })
+  }
+
+  if (
+    profile.role !== 'super_admin' &&
+    profile.branch_id &&
+    existingArticle.branch_id !== profile.branch_id
+  ) {
+    return NextResponse.json({ error: 'Anda hanya dapat mengubah artikel cabang Anda sendiri.' }, { status: 403 })
   }
 
   const body = await req.json()
@@ -229,12 +262,30 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role')
+    .select('role, branch_id')
     .eq('id', user.id)
     .single()
 
   if (!profile || !['admin', 'super_admin'].includes(profile.role)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  }
+
+  const { data: existing } = await supabase
+    .from('articles')
+    .select('id, branch_id')
+    .eq('id', id)
+    .single()
+
+  if (!existing) {
+    return NextResponse.json({ error: 'Artikel tidak ditemukan' }, { status: 404 })
+  }
+
+  if (
+    profile.role !== 'super_admin' &&
+    profile.branch_id &&
+    existing.branch_id !== profile.branch_id
+  ) {
+    return NextResponse.json({ error: 'Anda hanya dapat menghapus artikel cabang Anda sendiri.' }, { status: 403 })
   }
 
   const { error } = await supabase.from('articles').delete().eq('id', id)

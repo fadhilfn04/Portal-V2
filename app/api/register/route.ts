@@ -12,6 +12,7 @@ const registerSchema = z.object({
   email: z.string().email('Format email tidak valid'),
   password: z.string().min(8, 'Password minimal 8 karakter'),
   full_name: z.string().min(2, 'Nama minimal 2 karakter').max(100, 'Nama maksimal 100 karakter'),
+  branch_id: z.string().uuid('Pilih cabang yang valid'),
 })
 
 type RegisterInput = z.infer<typeof registerSchema>
@@ -29,7 +30,22 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const { email, password, full_name } = parsed.data
+    const { email, password, full_name, branch_id } = parsed.data
+
+    // Verify selected branch exists and is active
+    const { data: branch, error: branchError } = await supabaseAdmin
+      .from('branches')
+      .select('id, name')
+      .eq('id', branch_id)
+      .eq('is_active', true)
+      .single()
+
+    if (branchError || !branch) {
+      return NextResponse.json(
+        { error: 'Cabang yang dipilih tidak ditemukan atau tidak aktif.' },
+        { status: 400 }
+      )
+    }
 
     // Check if user already exists by querying auth.users
     const { data: existingUsers, error: checkError } = await supabaseAdmin.auth.admin.listUsers()
@@ -74,11 +90,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Update profile with admin role and pending approval status
+    // Update profile with admin role, branch, and pending approval status
     const { error: profileError } = await supabaseAdmin
       .from('profiles')
       .update({
         role: 'admin',
+        branch_id: branch.id,
         is_approved: false,
         registered_at: new Date().toISOString(),
       })

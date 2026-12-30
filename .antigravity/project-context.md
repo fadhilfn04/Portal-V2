@@ -142,6 +142,7 @@ Daftar migrasi berurutan di `supabase/migrations/`:
 7. `20260721000002_enhance_article_rls.sql`
 8. `20260721000003_add_rejected_status.sql`
 9. `20260721000004_add_admin_approval.sql`
+10. `20261230000001_branches_scoping.sql` — Multi-cabang P2TEL (`branches`, `profiles.branch_id`, `articles.branch_id`, RLS per cabang, update view `articles_with_author`, seed cabang awal). *(Perlu dijalankan di Supabase SQL Editor / `supabase db push` sebelum digunakan di produksi.)*
 
 ---
 

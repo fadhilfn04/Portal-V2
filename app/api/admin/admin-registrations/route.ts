@@ -30,10 +30,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Forbidden - Super admin only' }, { status: 403 })
     }
 
-    // Get pending admin registrations (without email from profiles)
+    // Get pending admin registrations (with branch name)
     const { data: pendingAdmins, error: fetchError } = await supabase
       .from('profiles')
-      .select('id, full_name, registered_at')
+      .select('id, full_name, registered_at, branch_id, branches(name)')
       .eq('role', 'admin')
       .eq('is_approved', false)
       .order('registered_at', { ascending: false })
@@ -47,8 +47,14 @@ export async function GET(req: NextRequest) {
     const adminsWithEmails = await Promise.all(
       (pendingAdmins || []).map(async (admin) => {
         const { data: userData } = await supabaseAdmin.auth.admin.getUserById(admin.id)
+        const branchRel = admin.branches as { name?: string } | { name?: string }[] | null
+        const branchName = Array.isArray(branchRel) ? branchRel[0]?.name ?? null : branchRel?.name ?? null
         return {
-          ...admin,
+          id: admin.id,
+          full_name: admin.full_name,
+          registered_at: admin.registered_at,
+          branch_id: admin.branch_id,
+          branch_name: branchName,
           email: userData.user?.email || '',
         }
       })

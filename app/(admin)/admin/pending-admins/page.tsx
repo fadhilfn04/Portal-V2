@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
-import { Users, CheckCircle, XCircle, Loader2, Clock } from 'lucide-react'
+import { Users, CheckCircle, XCircle, Loader2, Clock, Building2 } from 'lucide-react'
 
 interface PendingAdmin {
   id: string
   full_name: string | null
   email: string
+  branch_id: string | null
+  branch_name: string | null
   registered_at: string
 }
 
@@ -158,9 +160,17 @@ export default function PendingAdminsPage() {
                       {admin.full_name || 'Tanpa Nama'}
                     </h3>
                     <p className="text-sm text-neutral-500">{admin.email}</p>
-                    <div className="flex items-center gap-1.5 mt-1.5 text-xs text-neutral-400">
-                      <Clock size={12} />
-                      <span>Terdaftar {formatDate(admin.registered_at)}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-neutral-500">
+                      {admin.branch_name && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 font-semibold">
+                          <Building2 size={12} />
+                          {admin.branch_name}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Clock size={12} />
+                        Terdaftar {formatDate(admin.registered_at)}
+                      </span>
                     </div>
                   </div>
                 </div>

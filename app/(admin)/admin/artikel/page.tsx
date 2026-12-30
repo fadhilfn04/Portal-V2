@@ -49,10 +49,26 @@ export default async function ArticleListPage({ searchParams }: Props) {
 
   const supabase = await createClient()
 
-  // Fetch total count of all articles (without filters) for export reference
-  const { count: totalCount } = await supabase
+  // Determine branch scoping for non-super_admin users
+  const { data: { user } } = await supabase.auth.getUser()
+  let scopedBranchId: string | null = null
+  if (user) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role, branch_id')
+      .eq('id', user.id)
+      .single()
+    if (profile && profile.role !== 'super_admin' && profile.branch_id) {
+      scopedBranchId = profile.branch_id
+    }
+  }
+
+  // Fetch total count of accessible articles (without filters) for export reference
+  let totalQuery = supabase
     .from('articles_with_author')
     .select('*', { count: 'exact', head: true })
+  if (scopedBranchId) totalQuery = totalQuery.eq('branch_id', scopedBranchId)
+  const { count: totalCount } = await totalQuery
   const totalRecords = totalCount ?? 0
 
   let query = supabase
@@ -61,6 +77,7 @@ export default async function ArticleListPage({ searchParams }: Props) {
     .order(sortColumn, { ascending: sortOrder === 'asc' })
     .range(offset, offset + itemsPerPage - 1)
 
+  if (scopedBranchId) query = query.eq('branch_id', scopedBranchId)
   if (status) query = query.eq('status', status)
   if (q?.trim()) query = query.ilike('title', `%${q.trim()}%`)
 

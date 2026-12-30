@@ -1,17 +1,19 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react'
+import { Building2, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
+import type { Branch } from '@/lib/types'
 
 const registerSchema = z.object({
   full_name: z.string().min(2, 'Nama minimal 2 karakter').max(100, 'Nama maksimal 100 karakter'),
   email: z.string().email('Format email tidak valid'),
+  branch_id: z.string().uuid('Pilih cabang P2TEL terlebih dahulu'),
   password: z.string().min(8, 'Password minimal 8 karakter'),
   confirm_password: z.string().min(8, 'Konfirmasi password minimal 8 karakter'),
 }).refine((data) => data.password === data.confirm_password, {
@@ -26,6 +28,26 @@ function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [branches, setBranches] = useState<Branch[]>([])
+  const [loadingBranches, setLoadingBranches] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/branches')
+      .then((res) => res.json())
+      .then((json) => {
+        if (active && Array.isArray(json.data)) {
+          setBranches(json.data as Branch[])
+        }
+      })
+      .catch(() => {
+        // Ignore; user will see empty dropdown with retry hint
+      })
+      .finally(() => {
+        if (active) setLoadingBranches(false)
+      })
+    return () => { active = false }
+  }, [])
 
   const {
     register,
@@ -170,6 +192,37 @@ function RegisterForm() {
                 />
               </div>
               {errors.email && <p className="mt-1.5 text-xs text-error-600">{errors.email.message}</p>}
+            </div>
+
+            {/* Branch selector */}
+            <div>
+              <label className="block text-sm font-semibold text-neutral-700 mb-2" htmlFor="branch_id">
+                Cabang P2TEL
+              </label>
+              <div className="relative">
+                <Building2 size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
+                <select
+                  id="branch_id"
+                  disabled={loadingBranches}
+                  defaultValue=""
+                  {...register('branch_id')}
+                  className={cn(
+                    'w-full h-11 pl-10 pr-4 rounded-xl border text-sm text-neutral-900 bg-white',
+                    'focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition-all',
+                    errors.branch_id ? 'border-error-400 bg-error-50' : 'border-neutral-200 hover:border-neutral-300'
+                  )}
+                >
+                  <option value="">
+                    {loadingBranches ? 'Memuat daftar cabang…' : 'Pilih Cabang P2TEL'}
+                  </option>
+                  {branches.map((branch) => (
+                    <option key={branch.id} value={branch.id}>
+                      {branch.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {errors.branch_id && <p className="mt-1.5 text-xs text-error-600">{errors.branch_id.message}</p>}
             </div>
 
             {/* Password */}

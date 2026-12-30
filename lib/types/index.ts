@@ -8,6 +8,16 @@ export type CommentStatus = 'pending' | 'approved' | 'rejected'
 export type BroadcastStatus = 'queued' | 'processing' | 'sent' | 'failed' | 'cancelled'
 export type BroadcastGateway = 'manual' | 'fonnte' | 'waha' | 'whapi' | 'meta'
 
+// ── Branch (Cabang P2TEL) ─────────────────────────────────
+export interface Branch {
+  id: string
+  name: string
+  slug: string
+  region: string | null
+  is_active: boolean
+  created_at: string
+}
+
 // ── Profile ────────────────────────────────────────────────
 export interface Profile {
   id: string
@@ -15,6 +25,7 @@ export interface Profile {
   avatar_url: string | null
   bio: string | null
   role: UserRole
+  branch_id: string | null
   is_active: boolean
   is_approved: boolean
   registered_at: string
@@ -50,6 +61,7 @@ export interface Article {
   gallery_images: string[]
   category_id: string | null
   author_id: string | null
+  branch_id: string | null
   status: ArticleStatus
   rejection_reason: string | null
   approved_at: string | null
@@ -79,6 +91,8 @@ export interface ArticleWithRelations extends Article {
   author_name: string | null
   author_avatar: string | null
   approver_name: string | null
+  branch_name: string | null
+  branch_slug: string | null
   tags: string[]
 }
 
