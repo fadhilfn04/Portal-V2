@@ -41,8 +41,8 @@ export function CommentForm({ articleId, requireApproval = true, onSuccess }: Co
       toast.success(msg)
       reset()
       onSuccess?.(data.requires_approval ? undefined : (data.data as Comment))
-    } catch (error: any) {
-      toast.error(error?.message ?? 'Gagal mengirim komentar. Silakan coba lagi.')
+    } catch (error: unknown) {
+      toast.error(error instanceof Error ? error.message : 'Gagal mengirim komentar. Silakan coba lagi.')
     }
   }
 

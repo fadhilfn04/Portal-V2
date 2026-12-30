@@ -207,7 +207,16 @@ export default function BroadcastPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {(broadcastLogs as any[]).map((log: any) => (
+              {(broadcastLogs as Array<{
+                id: string
+                status: string
+                gateway: string
+                recipient_count: number
+                sent_count: number
+                failed_count: number
+                created_at: string
+                articles?: { title: string } | null
+              }>).map((log) => (
                 <div key={log.id} className="p-3.5 border border-neutral-150 rounded-xl">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <p className="text-sm font-semibold text-neutral-800 line-clamp-1">

@@ -197,8 +197,8 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
 
             {/* Photos — collage if gallery uploaded, fallback to single cover */}
             {(() => {
-              const gallery: string[] = Array.isArray((article as any).gallery_images) && (article as any).gallery_images.length > 0
-                ? (article as any).gallery_images
+              const gallery: string[] = Array.isArray(article.gallery_images) && article.gallery_images.length > 0
+                ? article.gallery_images
                 : article.cover_image ? [article.cover_image] : []
               return gallery.length > 0 ? <PhotoCollage images={gallery} /> : null
             })()}

@@ -44,11 +44,11 @@ async function fetchAnalytics() {
       totalComments: commentsCount.count ?? 0,
       pendingComments: pendingComments.count ?? 0,
     },
-    monthlyViews: (monthlyViewsRes.data ?? []).map((d: any) => ({
+    monthlyViews: (monthlyViewsRes.data ?? []).map((d: { month: string; view_count: number }) => ({
       month: format(parseISO(d.month), 'MMM yyyy', { locale: idLocale }),
       views: d.view_count,
     })),
-    monthlyArticles: (monthlyArticlesRes.data ?? []).map((d: any) => ({
+    monthlyArticles: (monthlyArticlesRes.data ?? []).map((d: { month: string; article_count: number }) => ({
       month: format(parseISO(d.month), 'MMM yyyy', { locale: idLocale }),
       articles: d.article_count,
     })),
@@ -126,7 +126,7 @@ export default function AnalitikPage() {
                 <YAxis tick={{ fontSize: 11, fill: '#9aa3b5' }} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e5eb' }}
-                  formatter={(v: any) => [typeof v === 'number' ? v.toLocaleString('id-ID') : v, 'Views']}
+                  formatter={(v) => [typeof v === 'number' ? v.toLocaleString('id-ID') : String(v ?? ''), 'Views']}
                 />
                 <Line type="monotone" dataKey="views" stroke="#1a3c6e" strokeWidth={2.5} dot={{ r: 3 }} activeDot={{ r: 5 }} />
               </LineChart>
@@ -147,7 +147,7 @@ export default function AnalitikPage() {
                 <YAxis tick={{ fontSize: 11, fill: '#9aa3b5' }} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{ fontSize: 12, borderRadius: 8, border: '1px solid #e2e5eb' }}
-                  formatter={(v: any) => [v, 'Artikel']}
+                  formatter={(v) => [String(v ?? ''), 'Artikel']}
                 />
                 <Bar dataKey="articles" fill="#1a3c6e" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -173,7 +173,14 @@ export default function AnalitikPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-50">
-              {(topArticles as any[]).map((article, i) => (
+              {(topArticles as Array<{
+                id: string
+                title: string
+                category_name: string | null
+                category_color: string | null
+                view_count: number
+                like_count: number
+              }>).map((article, i) => (
                 <tr key={article.id} className="hover:bg-neutral-25 transition-colors">
                   <td className="px-5 py-3">
                     <span className={`flex h-6 w-6 items-center justify-center rounded-lg text-xs font-bold ${
@@ -189,7 +196,7 @@ export default function AnalitikPage() {
                     {article.category_name && (
                       <span
                         className="px-2 py-0.5 text-xs font-semibold rounded-full"
-                        style={{ backgroundColor: `${article.category_color}18`, color: article.category_color }}
+                        style={{ backgroundColor: `${article.category_color ?? '#1a3c6e'}18`, color: article.category_color ?? '#1a3c6e' }}
                       >
                         {article.category_name}
                       </span>

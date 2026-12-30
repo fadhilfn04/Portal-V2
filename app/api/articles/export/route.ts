@@ -57,7 +57,21 @@ export async function GET(req: NextRequest) {
   }
 
   // Format data for Excel
-  const excelData = articles.map((article: any, index: number) => ({
+  const excelData = (articles as Array<{
+    title: string | null
+    category_name: string | null
+    author_name: string | null
+    status: string
+    published_at: string | null
+    created_at: string
+    updated_at: string
+    view_count: number
+    like_count: number
+    comment_count: number
+    reading_time: number
+    is_featured: boolean
+    tags: string[] | null
+  }>).map((article, index: number) => ({
     'No': index + 1,
     'Judul': article.title || '',
     'Kategori': article.category_name || '—',

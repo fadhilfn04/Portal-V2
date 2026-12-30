@@ -70,12 +70,14 @@ export function ArticleExportModal({
   )
   const [isExporting, setIsExporting] = useState(false)
 
-  // Reset state when modal opens
+  // Reset state when modal opens (deferred to avoid sync setState in effect)
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return
+    const frame = requestAnimationFrame(() => {
       setRecordScope('all_filtered')
       setSelectedColumns(new Set(DEFAULT_SELECTED_COLUMNS))
-    }
+    })
+    return () => cancelAnimationFrame(frame)
   }, [isOpen])
 
   const toggleColumn = (key: ExportColumnKey) => {

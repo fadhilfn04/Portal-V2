@@ -101,8 +101,8 @@ export default function TentangPage() {
               <h3 className="text-lg font-bold text-neutral-900 font-heading">Visi</h3>
               <div className="p-5 bg-brand-50 border border-brand-100 rounded-2xl">
                 <p className="text-brand-800 font-medium leading-relaxed italic">
-                  "Menjadi organisasi pensiunan Telkom yang mandiri, berdaya, dan bermartabat
-                  dalam mewujudkan kesejahteraan anggota dan keluarga di seluruh Indonesia."
+                  &ldquo;Menjadi organisasi pensiunan Telkom yang mandiri, berdaya, dan bermartabat
+                  dalam mewujudkan kesejahteraan anggota dan keluarga di seluruh Indonesia.&rdquo;
                 </p>
               </div>
 

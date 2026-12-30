@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import * as XLSX from 'xlsx'
 
+type ExportArticleRow = Record<string, unknown> & { _rowNo?: number }
+
 // Column mapping: key -> { dbField, label, formatter }
-const COLUMN_MAP: Record<string, { dbField: string; label: string; format?: (val: any, article: any) => string }> = {
-  no: { dbField: 'no', label: 'No', format: (_val, article) => article._rowNo },
+const COLUMN_MAP: Record<string, { dbField: string; label: string; format?: (val: unknown, article: ExportArticleRow) => string | number }> = {
+  no: { dbField: 'no', label: 'No', format: (_val, article) => article._rowNo ?? '' },
   title: { dbField: 'title', label: 'Judul' },
   slug: { dbField: 'slug', label: 'Slug' },
-  category: { dbField: 'category_name', label: 'Kategori', format: (val) => val || '—' },
-  author: { dbField: 'author_name', label: 'Penulis', format: (val) => val || '—' },
+  category: { dbField: 'category_name', label: 'Kategori', format: (val) => (typeof val === 'string' && val) ? val : '—' },
+  author: { dbField: 'author_name', label: 'Penulis', format: (val) => (typeof val === 'string' && val) ? val : '—' },
   status: {
     dbField: 'status',
     label: 'Status',
@@ -20,13 +22,14 @@ const COLUMN_MAP: Record<string, { dbField: string; label: string; format?: (val
         draft: 'Draf',
         archived: 'Diarsipkan',
       }
-      return labels[val] || val
+      const status = typeof val === 'string' ? val : ''
+      return labels[status] || status
     }
   },
   published_at: {
     dbField: 'published_at',
     label: 'Tanggal Terbit',
-    format: (val) => val ? new Date(val).toLocaleDateString('id-ID', {
+    format: (val) => typeof val === 'string' && val ? new Date(val).toLocaleDateString('id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric'
@@ -35,31 +38,31 @@ const COLUMN_MAP: Record<string, { dbField: string; label: string; format?: (val
   created_at: {
     dbField: 'created_at',
     label: 'Tanggal Dibuat',
-    format: (val) => new Date(val).toLocaleDateString('id-ID', {
+    format: (val) => typeof val === 'string' && val ? new Date(val).toLocaleDateString('id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    })
+    }) : '—'
   },
   updated_at: {
     dbField: 'updated_at',
     label: 'Tanggal Diperbarui',
-    format: (val) => new Date(val).toLocaleDateString('id-ID', {
+    format: (val) => typeof val === 'string' && val ? new Date(val).toLocaleDateString('id-ID', {
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    })
+    }) : '—'
   },
-  views: { dbField: 'view_count', label: 'Views', format: (val) => val || 0 },
-  likes: { dbField: 'like_count', label: 'Likes', format: (val) => val || 0 },
-  comments: { dbField: 'comment_count', label: 'Komentar', format: (val) => val || 0 },
-  reading_time: { dbField: 'reading_time', label: 'Menit Baca', format: (val) => val || 0 },
+  views: { dbField: 'view_count', label: 'Views', format: (val) => typeof val === 'number' ? val : 0 },
+  likes: { dbField: 'like_count', label: 'Likes', format: (val) => typeof val === 'number' ? val : 0 },
+  comments: { dbField: 'comment_count', label: 'Komentar', format: (val) => typeof val === 'number' ? val : 0 },
+  reading_time: { dbField: 'reading_time', label: 'Menit Baca', format: (val) => typeof val === 'number' ? val : 0 },
   is_featured: { dbField: 'is_featured', label: 'Unggulan', format: (val) => val ? 'Ya' : 'Tidak' },
-  excerpt: { dbField: 'excerpt', label: 'Ringkasan', format: (val) => val || '' },
+  excerpt: { dbField: 'excerpt', label: 'Ringkasan', format: (val) => typeof val === 'string' ? val : '' },
   tags: {
     dbField: 'tags',
     label: 'Tags',
@@ -165,16 +168,17 @@ export async function GET(req: NextRequest) {
   }
 
   // Format data for Excel with selected columns
-  const excelData = articles.map((article: any, index: number) => {
+  const excelData = (articles as ExportArticleRow[]).map((article, index: number) => {
     const row: Record<string, string | number> = {}
     article._rowNo = index + 1 // Add row number for no column
 
     selectedColumns.forEach((colKey) => {
       const colConfig = COLUMN_MAP[colKey]
       if (colConfig) {
+        const rawVal = article[colConfig.dbField]
         const value = colConfig.format
-          ? colConfig.format(article[colConfig.dbField], article)
-          : article[colConfig.dbField] || ''
+          ? colConfig.format(rawVal, article)
+          : (rawVal as string | number | null | undefined) ?? ''
 
         row[colConfig.label] = value
       }

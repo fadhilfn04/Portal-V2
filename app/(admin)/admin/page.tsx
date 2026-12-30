@@ -155,7 +155,18 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
         <div className="divide-y divide-neutral-50">
-          {stats.recentArticles.map((article: any) => (
+          {stats.recentArticles.map((article: {
+            id: string
+            title: string
+            slug: string
+            status: string
+            category_name: string | null
+            category_color: string | null
+            view_count: number
+            like_count: number
+            published_at: string | null
+            created_at: string
+          }) => (
             <div key={article.id} className="flex items-center gap-4 px-5 py-4">
               {/* Status indicator */}
               <div className="shrink-0">
@@ -175,13 +186,13 @@ export default async function AdminDashboardPage() {
                   {article.category_name && (
                     <span
                       className="font-medium"
-                      style={{ color: article.category_color }}
+                      style={{ color: article.category_color ?? '#1a3c6e' }}
                     >
                       {article.category_name}
                     </span>
                   )}
                   <span>·</span>
-                  <span>{formatRelative(article.published_at)}</span>
+                  <span>{article.published_at ? formatRelative(article.published_at) : '—'}</span>
                 </div>
               </div>
 

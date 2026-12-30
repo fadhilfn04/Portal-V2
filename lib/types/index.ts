@@ -16,6 +16,10 @@ export interface Profile {
   bio: string | null
   role: UserRole
   is_active: boolean
+  is_approved: boolean
+  registered_at: string
+  approved_at: string | null
+  approved_by: string | null
   created_at: string
   updated_at: string
 }
@@ -43,9 +47,13 @@ export interface Article {
   content_html: string
   cover_image: string | null
   cover_image_alt: string | null
+  gallery_images: string[]
   category_id: string | null
   author_id: string | null
   status: ArticleStatus
+  rejection_reason: string | null
+  approved_at: string | null
+  approved_by: string | null
   is_featured: boolean
   view_count: number
   like_count: number
@@ -70,19 +78,19 @@ export interface ArticleWithRelations extends Article {
   category_color: string | null
   author_name: string | null
   author_avatar: string | null
+  approver_name: string | null
   tags: string[]
 }
 
-export interface ArticleListItem
-  extends Pick<
-    ArticleWithRelations,
-    | 'id' | 'title' | 'slug' | 'excerpt' | 'cover_image' | 'cover_image_alt'
-    | 'reading_time' | 'view_count' | 'like_count' | 'comment_count'
-    | 'is_featured' | 'published_at' | 'status'
-    | 'category_name' | 'category_slug' | 'category_color'
-    | 'author_name' | 'author_avatar' | 'tags'
-    | 'event_date' | 'event_end_date' | 'event_time' | 'event_end_time' | 'event_location'
-  > {}
+export type ArticleListItem = Pick<
+  ArticleWithRelations,
+  | 'id' | 'title' | 'slug' | 'excerpt' | 'cover_image' | 'cover_image_alt'
+  | 'reading_time' | 'view_count' | 'like_count' | 'comment_count'
+  | 'is_featured' | 'published_at' | 'status'
+  | 'category_name' | 'category_slug' | 'category_color'
+  | 'author_name' | 'author_avatar' | 'tags'
+  | 'event_date' | 'event_end_date' | 'event_time' | 'event_end_time' | 'event_location'
+>
 
 // ── Comment ────────────────────────────────────────────────
 export interface Comment {

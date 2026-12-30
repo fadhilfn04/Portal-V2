@@ -53,7 +53,15 @@ export async function GET(req: NextRequest) {
   }
 
   // Format data for Excel
-  const excelData = comments.map((comment: any, index: number) => ({
+  const excelData = (comments as Array<{
+    name: string | null
+    email: string | null
+    content: string | null
+    status: string
+    ip_address: string | null
+    created_at: string
+    articles?: { title?: string } | null
+  }>).map((comment, index: number) => ({
     'No': index + 1,
     'Nama': comment.name || '',
     'Email': comment.email || '',

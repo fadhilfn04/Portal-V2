@@ -9,4 +9,4 @@ ALTER TABLE public.articles ADD CONSTRAINT articles_status_check
   CHECK (status IN ('draft', 'pending_review', 'published', 'archived', 'rejected'));
 
 -- Add comment for documentation
-COMMENT ON TEXT CONSTRAINT articles_status_check ON public.articles IS 'Valid article statuses: draft, pending_review, published, archived, rejected';
+COMMENT ON CONSTRAINT articles_status_check ON public.articles IS 'Valid article statuses: draft, pending_review, published, archived, rejected';

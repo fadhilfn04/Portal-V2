@@ -73,9 +73,12 @@ export function WhatsAppSubscribersManager() {
   const total = subscribersData?.total ?? 0
   const totalPages = subscribersData?.total_pages ?? 1
 
-  // Reset selected on page/filter change
+  // Reset selected on page/filter change (deferred to avoid sync setState in effect)
   useEffect(() => {
-    setSelectedIds([])
+    const frame = requestAnimationFrame(() => {
+      setSelectedIds([])
+    })
+    return () => cancelAnimationFrame(frame)
   }, [page, filters])
 
   // Individual toggle status

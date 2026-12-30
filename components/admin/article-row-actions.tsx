@@ -29,8 +29,8 @@ export function ArticleRowActions({ articleId, slug, status }: ArticleRowActions
       }
       toast.success('Artikel berhasil dihapus.')
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message ?? 'Gagal menghapus artikel.')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Gagal menghapus artikel.')
     } finally {
       setLoading(false)
     }
@@ -55,8 +55,8 @@ export function ArticleRowActions({ articleId, slug, status }: ArticleRowActions
       }
       toast.success(labels[newStatus])
       router.refresh()
-    } catch (err: any) {
-      toast.error(err.message ?? 'Gagal mengubah status.')
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengubah status.')
     } finally {
       setLoading(false)
     }

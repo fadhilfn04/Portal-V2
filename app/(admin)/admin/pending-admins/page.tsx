@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Users, CheckCircle, XCircle, Loader2, Clock } from 'lucide-react'
@@ -18,11 +18,7 @@ export default function PendingAdminsPage() {
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchPendingAdmins()
-  }, [])
-
-  const fetchPendingAdmins = async () => {
+  const fetchPendingAdmins = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/admin-registrations')
       const data = await res.json()
@@ -37,7 +33,14 @@ export default function PendingAdminsPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      void fetchPendingAdmins()
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [fetchPendingAdmins])
 
   const handleApprove = async (id: string, name: string) => {
     setActionLoading(id)

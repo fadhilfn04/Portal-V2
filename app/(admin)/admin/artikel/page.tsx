@@ -38,7 +38,7 @@ type SortOrder = 'asc' | 'desc'
 export default async function ArticleListPage({ searchParams }: Props) {
   const { status, q, page, sort, order, perPage, dateFrom, dateTo } = await searchParams
   const currentPage = Math.max(1, Number(page ?? 1))
-  const itemsPerPage = ITEMS_PER_PAGE_OPTIONS.includes(Number(perPage) as any)
+  const itemsPerPage = ITEMS_PER_PAGE_OPTIONS.includes(Number(perPage) as (typeof ITEMS_PER_PAGE_OPTIONS)[number])
     ? Number(perPage)
     : DEFAULT_ITEMS_PER_PAGE
   const offset = (currentPage - 1) * itemsPerPage
@@ -213,7 +213,7 @@ export default async function ArticleListPage({ searchParams }: Props) {
           </div>
         ) : (
           <ArticleListClientWrapper
-            articles={articles as any[]}
+            articles={articles}
             sortColumn={sortColumn}
             sortOrder={sortOrder}
           />

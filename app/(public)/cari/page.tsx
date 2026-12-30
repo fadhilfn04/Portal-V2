@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/server'
 import { ArticleCard } from '@/components/article/article-card'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -87,12 +88,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             title={`Tidak ada hasil untuk "${query}"`}
             description="Coba kata kunci lain atau telusuri berdasarkan kategori."
             action={
-              <a
+              <Link
                 href="/artikel"
                 className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-brand-600 border-2 border-brand-200 rounded-xl hover:bg-brand-50 transition-colors"
               >
                 Lihat Semua Artikel
-              </a>
+              </Link>
             }
           />
         ) : (

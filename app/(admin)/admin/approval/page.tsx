@@ -60,7 +60,16 @@ export default async function ApprovalPage() {
       {/* Article list */}
       {articles.length > 0 && (
         <div className="space-y-4">
-          {articles.map((article: any) => (
+          {articles.map((article: {
+            id: string
+            title: string
+            excerpt: string | null
+            category_name: string | null
+            category_color: string | null
+            author_name: string | null
+            reading_time: number
+            created_at: string
+          }) => (
             <div
               key={article.id}
               className="bg-white rounded-2xl border border-neutral-150 p-5 shadow-sm space-y-4"

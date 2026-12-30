@@ -72,12 +72,12 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
       meta_title: article?.meta_title ?? '',
       meta_description: article?.meta_description ?? '',
       published_at: article?.published_at ?? new Date().toISOString().slice(0, 16),
-      gallery_images: (article as any)?.gallery_images ?? [],
-      event_date: (article as any)?.event_date ?? null,
-      event_end_date: (article as any)?.event_end_date ?? null,
-      event_time: (article as any)?.event_time ?? null,
-      event_end_time: (article as any)?.event_end_time ?? null,
-      event_location: (article as any)?.event_location ?? null,
+      gallery_images: article?.gallery_images ?? [],
+      event_date: article?.event_date ?? null,
+      event_end_date: article?.event_end_date ?? null,
+      event_time: article?.event_time ?? null,
+      event_end_time: article?.event_end_time ?? null,
+      event_location: article?.event_location ?? null,
     },
   })
 
@@ -170,8 +170,8 @@ export function ArticleEditorPage({ categories, article, userRole }: ArticleEdit
         { description: values.status === 'published' ? 'Artikel telah diterbitkan.' : 'Artikel disimpan sebagai draf.' }
       )
       router.push('/admin/artikel')
-    } catch (err: any) {
-      toast.error('Gagal menyimpan artikel', { description: err.message })
+    } catch (err: unknown) {
+      toast.error('Gagal menyimpan artikel', { description: err instanceof Error ? err.message : 'Terjadi kesalahan.' })
     } finally {
       setIsSaving(false)
     }

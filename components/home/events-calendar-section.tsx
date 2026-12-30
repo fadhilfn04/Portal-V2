@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useCallback } from 'react'
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ChevronLeft, ChevronRight, CalendarDays, MapPin, Clock, Star } from 'lucide-react'
 import {
@@ -37,7 +37,7 @@ export function EventsCalendarSection({ initialEvents = [] }: EventsCalendarSect
   const [selectedDate, setSelectedDate] = useState<Date | null>(null)
   const [events, setEvents] = useState<CalendarArticle[]>(initialEvents)
   const [loading, setLoading] = useState(false)
-  const [isFirstMount, setIsFirstMount] = useState(true)
+  const isFirstMountRef = useRef(true)
 
   const fetchEvents = useCallback(async (date: Date) => {
     setLoading(true)
@@ -56,13 +56,16 @@ export function EventsCalendarSection({ initialEvents = [] }: EventsCalendarSect
 
   useEffect(() => {
     // Skip the very first fetch if we have server-provided initial data
-    if (isFirstMount && initialEvents.length > 0) {
-      setIsFirstMount(false)
+    if (isFirstMountRef.current && initialEvents.length > 0) {
+      isFirstMountRef.current = false
       return
     }
-    setIsFirstMount(false)
-    setSelectedDate(null)
-    fetchEvents(currentMonth)
+    isFirstMountRef.current = false
+    const frame = requestAnimationFrame(() => {
+      setSelectedDate(null)
+      fetchEvents(currentMonth)
+    })
+    return () => cancelAnimationFrame(frame)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentMonth])
 

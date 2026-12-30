@@ -10,12 +10,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('role, full_name, avatar_url')
+    .select('role, full_name, avatar_url, is_approved')
     .eq('id', user.id)
     .single()
 
   if (!profile || !['admin', 'super_admin', 'editor'].includes(profile.role)) {
     redirect('/login?error=no-access')
+  }
+
+  if (profile.role === 'admin' && !profile.is_approved) {
+    redirect('/login?error=not-approved')
   }
 
   return (

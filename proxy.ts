@@ -35,21 +35,41 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(url)
     }
 
-    // Check role from profile
+    // Check role and approval status from profile
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, is_approved')
       .eq('id', user.id)
       .single()
 
     if (!profile || !['admin', 'super_admin', 'editor'].includes(profile.role)) {
       return NextResponse.redirect(new URL('/', request.url))
     }
+
+    if (profile.role === 'admin' && !profile.is_approved) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.searchParams.set('error', 'not-approved')
+      return NextResponse.redirect(url)
+    }
   }
 
-  // Redirect authenticated users away from login page
+  // Redirect authorized users away from login page (avoid loop for unapproved admins)
   if (pathname === '/login' && user) {
-    return NextResponse.redirect(new URL('/admin', request.url))
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role, is_approved')
+      .eq('id', user.id)
+      .single()
+
+    const canAccessAdmin =
+      profile &&
+      (['super_admin', 'editor'].includes(profile.role) ||
+        (profile.role === 'admin' && profile.is_approved))
+
+    if (canAccessAdmin) {
+      return NextResponse.redirect(new URL('/admin', request.url))
+    }
   }
 
   return supabaseResponse

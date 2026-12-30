@@ -52,12 +52,12 @@ function LoginForm() {
     // If admin and not approved, sign out and redirect with error
     if (profile?.role === 'admin' && !profile.is_approved) {
       await supabase.auth.signOut()
-      window.location.href = '/login?error=not-approved'
+      window.location.assign('/login?error=not-approved')
       return
     }
 
     // Hard redirect so Next.js server picks up the new session cookie
-    window.location.href = redirectTo
+    window.location.assign(redirectTo)
   }
 
   return (

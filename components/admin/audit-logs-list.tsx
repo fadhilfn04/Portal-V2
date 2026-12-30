@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Search, Filter, RefreshCw, User, Edit, Trash2, CheckCircle, Send } from 'lucide-react'
+import { Search, Filter, RefreshCw, User, Edit, Trash2, CheckCircle, Send, type LucideIcon } from 'lucide-react'
 import { formatDateTime } from '@/lib/utils/format-date'
 import { cn } from '@/lib/utils/cn'
 
@@ -17,7 +17,7 @@ type AuditLog = {
   profiles: { full_name: string | null } | null
 }
 
-const ACTION_LABELS: Record<string, { label: string; icon: any; color: string }> = {
+const ACTION_LABELS: Record<string, { label: string; icon: LucideIcon; color: string }> = {
   create: { label: 'Dibuat', icon: CheckCircle, color: 'bg-green-100 text-green-700' },
   update: { label: 'Diubah', icon: Edit, color: 'bg-blue-100 text-blue-700' },
   delete: { label: 'Dihapus', icon: Trash2, color: 'bg-red-100 text-red-700' },
@@ -179,7 +179,7 @@ export function AuditLogsList() {
                           {log.details && typeof log.details === 'object' && (
                             <div className="text-xs text-neutral-500">
                               {typeof log.details.title === 'string' && (
-                                <span className="line-clamp-1">"{log.details.title}"</span>
+                                <span className="line-clamp-1">&ldquo;{log.details.title}&rdquo;</span>
                               )}
                             </div>
                           )}

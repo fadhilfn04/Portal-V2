@@ -16,12 +16,15 @@ export function LikeButton({ articleId, initialCount, className }: LikeButtonPro
   const [count, setCount]   = useState(initialCount)
   const [liked, setLiked]   = useState(false)
   const [loading, setLoading] = useState(false)
-  const [particles, setParticles] = useState<number[]>([])
+  const [particles, setParticles] = useState<{ id: number; x: number; y: number }[]>([])
 
-  // Persist liked state via localStorage
+  // Persist liked state via localStorage (deferred to avoid sync setState in effect)
   useEffect(() => {
     const key = `liked_${articleId}`
-    setLiked(localStorage.getItem(key) === '1')
+    const frame = requestAnimationFrame(() => {
+      setLiked(localStorage.getItem(key) === '1')
+    })
+    return () => cancelAnimationFrame(frame)
   }, [articleId])
 
   const handleLike = async () => {
@@ -43,8 +46,14 @@ export function LikeButton({ articleId, initialCount, className }: LikeButtonPro
       localStorage.setItem(`liked_${articleId}`, isNowLiked ? '1' : '0')
 
       if (isNowLiked) {
-        // Particle burst effect
-        setParticles(Array.from({ length: 6 }, (_, i) => i))
+        // Particle burst effect (precompute random offsets outside render)
+        setParticles(
+          Array.from({ length: 6 }, (_, i) => ({
+            id: i,
+            x: (Math.random() - 0.5) * 60,
+            y: -(Math.random() * 40 + 20),
+          }))
+        )
         setTimeout(() => setParticles([]), 600)
         toast.success('Terima kasih atas suka Anda!', { duration: 2000 })
       }
@@ -59,16 +68,16 @@ export function LikeButton({ articleId, initialCount, className }: LikeButtonPro
     <div className={cn('flex flex-col items-center gap-1.5 relative', className)}>
       {/* Particles */}
       <AnimatePresence>
-        {particles.map((i) => (
+        {particles.map((p) => (
           <motion.div
-            key={i}
+            key={p.id}
             className="absolute pointer-events-none"
             initial={{ opacity: 1, scale: 0, x: 0, y: 0 }}
             animate={{
               opacity: 0,
               scale: 1,
-              x: (Math.random() - 0.5) * 60,
-              y: -(Math.random() * 40 + 20),
+              x: p.x,
+              y: p.y,
             }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
