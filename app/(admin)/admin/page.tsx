@@ -167,62 +167,66 @@ export default async function AdminDashboardPage() {
             published_at: string | null
             created_at: string
           }) => (
-            <div key={article.id} className="flex items-center gap-4 px-5 py-4">
-              {/* Status indicator */}
-              <div className="shrink-0">
-                {article.status === 'published' ? (
-                  <CheckCircle2 size={18} className="text-success-500" />
-                ) : (
-                  <Clock size={18} className="text-neutral-300" />
-                )}
-              </div>
-
-              {/* Article info */}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-neutral-800 truncate">
-                  {article.title}
-                </p>
-                <div className="flex items-center gap-2 text-xs text-neutral-400 mt-0.5">
-                  {article.category_name && (
-                    <span
-                      className="font-medium"
-                      style={{ color: article.category_color ?? '#1a3c6e' }}
-                    >
-                      {article.category_name}
-                    </span>
+            <div key={article.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+              {/* Top row: status + article info */}
+              <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
+                <div className="shrink-0 mt-0.5 sm:mt-0">
+                  {article.status === 'published' ? (
+                    <CheckCircle2 size={18} className="text-success-500" />
+                  ) : (
+                    <Clock size={18} className="text-neutral-400" />
                   )}
-                  <span>·</span>
-                  <span>{article.published_at ? formatRelative(article.published_at) : '—'}</span>
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-neutral-800 line-clamp-2 sm:truncate">
+                    {article.title}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500 mt-1">
+                    {article.category_name && (
+                      <span
+                        className="font-semibold whitespace-nowrap"
+                        style={{ color: article.category_color ?? '#1a3c6e' }}
+                      >
+                        {article.category_name}
+                      </span>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span className="whitespace-nowrap">
+                      {article.published_at ? formatRelative(article.published_at) : '—'}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* Stats */}
-              <div className="flex items-center gap-4 text-xs text-neutral-400 shrink-0">
-                <span className="flex items-center gap-1">
-                  <Eye size={12} />
-                  {article.view_count}
-                </span>
-                <span className="flex items-center gap-1">
-                  <Heart size={12} />
-                  {article.like_count}
-                </span>
-              </div>
+              {/* Bottom row on mobile / right side on desktop: stats + actions */}
+              <div className="flex items-center justify-between gap-4 pl-7 sm:pl-0 sm:justify-end shrink-0">
+                <div className="flex items-center gap-3.5 text-xs text-neutral-500 shrink-0">
+                  <span className="flex items-center gap-1">
+                    <Eye size={12} />
+                    {article.view_count}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Heart size={12} />
+                    {article.like_count}
+                  </span>
+                </div>
 
-              {/* Actions */}
-              <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  href={`/artikel/${article.slug}`}
-                  target="_blank"
-                  className="px-2.5 py-1.5 text-xs text-neutral-500 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors"
-                >
-                  Lihat
-                </Link>
-                <Link
-                  href={`/admin/artikel/${article.id}/edit`}
-                  className="px-2.5 py-1.5 text-xs text-brand-600 border border-brand-200 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors"
-                >
-                  Edit
-                </Link>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Link
+                    href={`/artikel/${article.slug}`}
+                    target="_blank"
+                    className="px-3 py-1.5 text-xs font-medium text-neutral-600 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors"
+                  >
+                    Lihat
+                  </Link>
+                  <Link
+                    href={`/admin/artikel/${article.id}/edit`}
+                    className="px-3 py-1.5 text-xs font-medium text-brand-700 border border-brand-200 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors"
+                  >
+                    Edit
+                  </Link>
+                </div>
               </div>
             </div>
           ))}
