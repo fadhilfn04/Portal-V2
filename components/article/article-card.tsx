@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { Eye, Heart, MessageCircle, Clock } from 'lucide-react'
+import { Eye, Clock } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/category-badge'
 import { formatDateShort } from '@/lib/utils/format-date'
 import { cn } from '@/lib/utils/cn'
@@ -52,7 +52,7 @@ export function ArticleCard({
           <h3 className="text-sm font-semibold text-neutral-900 group-hover:text-brand-600 line-clamp-2 transition-colors leading-snug">
             {article.title}
           </h3>
-          <div className="flex items-center gap-3 mt-auto pt-2 text-xs text-neutral-400">
+          <div className="flex items-center gap-3 mt-auto pt-2 text-xs text-neutral-500">
             <span>{formatDateShort(article.published_at)}</span>
             <span className="flex items-center gap-1">
               <Clock size={11} />
@@ -85,7 +85,7 @@ export function ArticleCard({
           <p className="text-sm font-semibold text-neutral-800 group-hover:text-brand-600 line-clamp-2 leading-snug transition-colors">
             {article.title}
           </p>
-          <p className="text-xs text-neutral-400 mt-1">{formatDateShort(article.published_at)}</p>
+          <p className="text-xs text-neutral-500 mt-1">{formatDateShort(article.published_at)}</p>
         </div>
       </Link>
     )
@@ -145,7 +145,7 @@ export function ArticleCard({
         </h3>
 
         {article.excerpt && (
-          <p className="text-sm text-neutral-500 line-clamp-2 leading-relaxed mb-4 flex-1">
+          <p className="text-sm text-neutral-600 line-clamp-2 leading-relaxed mb-4 flex-1">
             {article.excerpt}
           </p>
         )}
@@ -163,7 +163,7 @@ export function ArticleCard({
               />
             ) : (
               <div className="h-6 w-6 rounded-full bg-brand-100 flex items-center justify-center">
-                <span className="text-[10px] font-bold text-brand-600">
+                <span className="text-xs font-bold text-brand-600">
                   {(article.author_name ?? 'A').charAt(0)}
                 </span>
               </div>
@@ -172,13 +172,13 @@ export function ArticleCard({
               <p className="text-xs font-medium text-neutral-700 leading-none">
                 {article.author_name ?? 'Tim Redaksi'}
               </p>
-              <p className="text-[11px] text-neutral-400 leading-none mt-0.5">
+              <p className="text-xs text-neutral-500 leading-none mt-0.5">
                 {formatDateShort(article.published_at)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-neutral-400">
+          <div className="flex items-center gap-3 text-xs text-neutral-500">
             <span className="flex items-center gap-1">
               <Clock size={12} />
               {article.reading_time} mnt

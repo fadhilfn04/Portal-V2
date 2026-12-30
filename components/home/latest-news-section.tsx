@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight } from 'lucide-react'
 import { ArticleCard } from '@/components/article/article-card'
 import type { ArticleListItem } from '@/lib/types'
@@ -46,12 +47,21 @@ export function LatestNewsSection({ articles }: LatestNewsSectionProps) {
               className="hidden lg:grid grid-cols-12 gap-0 bg-white rounded-2xl border border-neutral-150 overflow-hidden card-hover group"
             >
               <div className="col-span-7 relative aspect-[16/9] bg-neutral-100 overflow-hidden">
-                {articles[0].cover_image && (
-                  <img
+                {articles[0].cover_image ? (
+                  <Image
                     src={articles[0].cover_image}
-                    alt={articles[0].title}
-                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    alt={articles[0].cover_image_alt ?? articles[0].title}
+                    fill
+                    priority
+                    sizes="(max-width: 1280px) 60vw, 720px"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand-50 to-brand-100">
+                    <span className="text-6xl font-bold text-brand-200 font-heading">
+                      {articles[0].title.charAt(0)}
+                    </span>
+                  </div>
                 )}
                 {articles[0].category_name && (
                   <div className="absolute top-4 left-4">
@@ -69,11 +79,11 @@ export function LatestNewsSection({ articles }: LatestNewsSectionProps) {
                   {articles[0].title}
                 </h3>
                 {articles[0].excerpt && (
-                  <p className="text-sm text-neutral-500 line-clamp-3 leading-relaxed mb-5">
+                  <p className="text-sm text-neutral-600 line-clamp-3 leading-relaxed mb-5">
                     {articles[0].excerpt}
                   </p>
                 )}
-                <div className="flex items-center gap-2 text-xs text-neutral-400">
+                <div className="flex items-center gap-2 text-xs text-neutral-500">
                   <span>{articles[0].author_name ?? 'Tim Redaksi'}</span>
                   <span>·</span>
                   <span>{articles[0].reading_time} mnt baca</span>

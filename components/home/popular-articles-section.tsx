@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { TrendingUp, Eye, Heart, Clock } from 'lucide-react'
-import { formatDateShort } from '@/lib/utils/format-date'
 import type { ArticleListItem } from '@/lib/types'
 
 interface PopularArticlesSectionProps {
@@ -35,11 +34,11 @@ export function PopularArticlesSection({ articles }: PopularArticlesSectionProps
             >
               {/* Rank badge */}
               <div
-                className="shrink-0 flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold font-heading"
-                style={{
-                  backgroundColor: index < 3 ? '#e31837' : '#f3f4f6',
-                  color: index < 3 ? 'white' : '#6b7591',
-                }}
+                className={`shrink-0 flex h-9 w-9 items-center justify-center rounded-lg text-sm font-bold font-heading ${
+                  index < 3
+                    ? 'bg-accent-500 text-white'
+                    : 'bg-neutral-100 text-neutral-600'
+                }`}
               >
                 {index + 1}
               </div>
@@ -47,7 +46,7 @@ export function PopularArticlesSection({ articles }: PopularArticlesSectionProps
               <div className="flex-1 min-w-0">
                 {article.category_name && (
                   <span
-                    className="text-[11px] font-semibold mb-1 block"
+                    className="text-xs font-semibold mb-1 block"
                     style={{ color: article.category_color ?? '#1a3c6e' }}
                   >
                     {article.category_name}
@@ -56,7 +55,7 @@ export function PopularArticlesSection({ articles }: PopularArticlesSectionProps
                 <h3 className="text-sm font-semibold text-neutral-800 group-hover:text-brand-600 line-clamp-2 leading-snug transition-colors mb-2">
                   {article.title}
                 </h3>
-                <div className="flex items-center gap-3 text-[11px] text-neutral-400">
+                <div className="flex items-center gap-3 text-xs text-neutral-500">
                   <span className="flex items-center gap-1">
                     <Eye size={11} />
                     {article.view_count > 999

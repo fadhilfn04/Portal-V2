@@ -1,9 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
-import { Search, Menu, X, ChevronDown, Bell, ExternalLink } from 'lucide-react'
+import { Search, Menu, X, ChevronDown, ExternalLink } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { cn } from '@/lib/utils/cn'
 import type { Category } from '@/lib/types'
@@ -39,12 +39,14 @@ interface HeaderProps {
 }
 
 export function Header({ categories }: HeaderProps) {
+  const router = useRouter()
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [openDropdown, setOpenDropdown] = useState<string | null>(null)
   const searchRef = useRef<HTMLInputElement>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10)
@@ -55,6 +57,26 @@ export function Header({ categories }: HeaderProps) {
   useEffect(() => {
     if (isSearchOpen) searchRef.current?.focus()
   }, [isSearchOpen])
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null)
+      }
+    }
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDropdown(null)
+        setIsSearchOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
 
   useEffect(() => {
     if (isMobileOpen) {
@@ -68,7 +90,8 @@ export function Header({ categories }: HeaderProps) {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
     if (searchQuery.trim()) {
-      window.location.href = `/cari?q=${encodeURIComponent(searchQuery.trim())}`
+      setIsSearchOpen(false)
+      router.push(`/cari?q=${encodeURIComponent(searchQuery.trim())}`)
     }
   }
 
@@ -98,21 +121,30 @@ export function Header({ categories }: HeaderProps) {
                 <span className="block text-sm font-bold text-brand-600 font-heading leading-none">
                   PeduaTel
                 </span>
-                <span className="block text-[10px] text-neutral-500 leading-none mt-0.5 tracking-wide">
+                <span className="block text-[11px] text-neutral-500 leading-none mt-0.5 tracking-wide">
                   PORTAL PENSIUNAN TELKOM
                 </span>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-1">
+            <nav ref={navRef} className="hidden lg:flex items-center gap-1" aria-label="Navigasi utama">
               {NAV_ITEMS.map((item) => (
-                <div key={item.label} className="relative">
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => item.children && setOpenDropdown(item.label)}
+                  onMouseLeave={() => item.children && setOpenDropdown(null)}
+                >
                   {item.children ? (
                     <button
-                      className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-neutral-700 hover:text-brand-600 rounded-lg hover:bg-neutral-50 transition-colors"
-                      onMouseEnter={() => setOpenDropdown(item.label)}
-                      onMouseLeave={() => setOpenDropdown(null)}
+                      type="button"
+                      aria-haspopup="menu"
+                      aria-expanded={openDropdown === item.label}
+                      onClick={() =>
+                        setOpenDropdown((prev) => (prev === item.label ? null : item.label))
+                      }
+                      className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-neutral-700 hover:text-brand-600 rounded-lg hover:bg-neutral-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
                     >
                       {item.label}
                       <ChevronDown
@@ -140,14 +172,15 @@ export function Header({ categories }: HeaderProps) {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 6 }}
                         transition={{ duration: 0.15 }}
+                        role="menu"
                         className="absolute top-full left-0 mt-1 w-52 rounded-xl bg-white shadow-lg border border-neutral-150 overflow-hidden py-1"
-                        onMouseEnter={() => setOpenDropdown(item.label)}
-                        onMouseLeave={() => setOpenDropdown(null)}
                       >
                         {item.children.map((child) => (
                           <Link
                             key={child.href}
                             href={child.href}
+                            role="menuitem"
+                            onClick={() => setOpenDropdown(null)}
                             className="flex items-center px-4 py-2.5 text-sm text-neutral-700 hover:bg-brand-50 hover:text-brand-600 transition-colors"
                           >
                             {child.label}
@@ -230,29 +263,29 @@ export function Header({ categories }: HeaderProps) {
             )}
           </AnimatePresence>
         </div>
+      </header>
 
-        {/* Category bar (quick links) */}
-        <div className="border-t border-neutral-100 bg-neutral-25 overflow-x-auto">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-1 py-2 whitespace-nowrap">
-              <span className="text-xs text-neutral-400 font-medium mr-2">Kategori:</span>
-              {(categories ?? []).map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/kategori/${cat.slug}`}
-                  className="px-2.5 py-1 text-xs font-medium rounded-full transition-colors hover:opacity-80"
-                  style={{
-                    backgroundColor: `${cat.color}15`,
-                    color: cat.color,
-                  }}
-                >
-                  {cat.name}
-                </Link>
-              ))}
-            </div>
+      {/* Category bar (non-sticky so mobile/laptop readers keep maximum reading area) */}
+      <div className="border-b border-neutral-150 bg-neutral-25 overflow-x-auto">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-1.5 py-2.5 whitespace-nowrap">
+            <span className="text-xs text-neutral-500 font-medium mr-1">Kategori:</span>
+            {(categories ?? []).map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/kategori/${cat.slug}`}
+                className="px-3 py-1.5 text-xs font-semibold rounded-full transition-opacity hover:opacity-80"
+                style={{
+                  backgroundColor: `${cat.color}15`,
+                  color: cat.color,
+                }}
+              >
+                {cat.name}
+              </Link>
+            ))}
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Mobile Navigation Overlay */}
       <AnimatePresence>

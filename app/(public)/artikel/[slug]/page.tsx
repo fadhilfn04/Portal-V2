@@ -10,6 +10,7 @@ import { LikeButton } from '@/components/article/like-button'
 import { ShareButtons } from '@/components/article/share-buttons'
 import { CommentSection } from '@/components/article/comment-section'
 import { PhotoCollage } from '@/components/article/image-gallery'
+import { ArticleReader } from '@/components/article/article-reader'
 import { ArticleCard } from '@/components/article/article-card'
 import { formatDate, formatRelative } from '@/lib/utils/format-date'
 import type { ArticleWithRelations, Comment, ArticleListItem } from '@/lib/types'
@@ -176,20 +177,20 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
                 <div className="h-6 w-px bg-neutral-200 hidden sm:block" />
 
                 {/* Date */}
-                <div className="flex items-center gap-1.5 text-sm text-neutral-500">
-                  <Calendar size={15} className="text-neutral-400" />
+                <div className="flex items-center gap-1.5 text-sm text-neutral-600">
+                  <Calendar size={15} className="text-neutral-500" />
                   <span>{formatDate(article.published_at)}</span>
                 </div>
 
                 {/* Reading time */}
-                <div className="flex items-center gap-1.5 text-sm text-neutral-500">
-                  <Clock size={15} className="text-neutral-400" />
+                <div className="flex items-center gap-1.5 text-sm text-neutral-600">
+                  <Clock size={15} className="text-neutral-500" />
                   <span>{article.reading_time} menit baca</span>
                 </div>
 
                 {/* Views */}
-                <div className="flex items-center gap-1.5 text-sm text-neutral-500">
-                  <Eye size={15} className="text-neutral-400" />
+                <div className="flex items-center gap-1.5 text-sm text-neutral-600">
+                  <Eye size={15} className="text-neutral-500" />
                   <span>{article.view_count.toLocaleString('id-ID')} dilihat</span>
                 </div>
               </div>
@@ -203,11 +204,8 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
               return gallery.length > 0 ? <PhotoCollage images={gallery} /> : null
             })()}
 
-            {/* Article content */}
-            <div
-              className="prose-peduatel"
-              dangerouslySetInnerHTML={{ __html: article.content_html }}
-            />
+            {/* Article content with accessible font-size controls */}
+            <ArticleReader html={article.content_html} />
 
             {/* Tags */}
             {tags.length > 0 && (
@@ -233,8 +231,8 @@ export default async function ArticleDetailPage({ params }: ArticleDetailPagePro
               <div className="flex items-center gap-3">
                 <LikeButton articleId={article.id} initialCount={article.like_count} />
                 <div>
-                  <p className="text-sm font-semibold text-neutral-700">Artikel ini bermanfaat?</p>
-                  <p className="text-xs text-neutral-400">Klik suka untuk mendukung penulis</p>
+                  <p className="text-sm font-semibold text-neutral-800">Artikel ini bermanfaat?</p>
+                  <p className="text-xs text-neutral-500">Klik suka untuk mendukung penulis</p>
                 </div>
               </div>
 
