@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
+export const dynamic = 'force-dynamic'
+
 export async function GET() {
   const supabase = await createClient()
 
@@ -29,7 +31,7 @@ export async function GET() {
       .from('articles_with_author')
       .select('id, title, status, branch_name, author_name, created_at, updated_at')
       .in('status', ['pending_review', 'draft', 'published'])
-      .order('created_at', { ascending: false })
+      .order('updated_at', { ascending: false })
       .limit(10),
   ])
 

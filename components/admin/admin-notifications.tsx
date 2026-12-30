@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Building2, CheckCheck, ClipboardCheck, FileText } from 'lucide-react'
 import { toast } from 'sonner'
+import { createClient } from '@/lib/supabase/client'
 import { formatRelative } from '@/lib/utils/format-date'
 import { cn } from '@/lib/utils/cn'
 
@@ -34,10 +35,11 @@ const STATUS_LABELS: Record<string, { label: string; className: string }> = {
 
 export function AdminNotifications() {
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const [lastReadAt, setLastReadAt] = useState<string | null>(null)
   const containerRef = useRef<HTMLDivElement>(null)
-  const seenIdsRef = useRef<Set<string> | null>(null)
+  const seenStatusesRef = useRef<Map<string, string> | null>(null)
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -67,44 +69,86 @@ export function AdminNotifications() {
     }
   }, [])
 
+  // Subscribe to Supabase Realtime for instant article inserts/status updates
+  useEffect(() => {
+    const supabase = createClient()
+    const channel = supabase
+      .channel('admin-article-notifications')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'articles' },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ['admin-notifications'] })
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'articles' },
+        () => {
+          void queryClient.invalidateQueries({ queryKey: ['admin-notifications'] })
+        }
+      )
+      .subscribe()
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [queryClient])
+
   const { data } = useQuery<NotificationsResponse>({
     queryKey: ['admin-notifications'],
     queryFn: async () => {
-      const res = await fetch('/api/admin/notifications')
+      const res = await fetch('/api/admin/notifications', { cache: 'no-store' })
       if (!res.ok) throw new Error('Failed to fetch notifications')
       return res.json()
     },
-    refetchInterval: 30_000,
+    staleTime: 0,
+    refetchInterval: 10_000,
     refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   })
 
-  // Trigger a toast when a brand-new article arrives after initial load
+  // Trigger a toast when a brand-new article arrives OR transitions to pending_review
   useEffect(() => {
     if (!data?.items) return
 
-    if (seenIdsRef.current === null) {
-      seenIdsRef.current = new Set(data.items.map((item) => item.id))
+    if (seenStatusesRef.current === null) {
+      seenStatusesRef.current = new Map(data.items.map((item) => [item.id, item.status]))
       return
     }
 
-    const newItems = data.items.filter((item) => !seenIdsRef.current!.has(item.id))
-    newItems.forEach((item) => {
-      seenIdsRef.current!.add(item.id)
+    const alerts = data.items.filter((item) => {
+      const prevStatus = seenStatusesRef.current!.get(item.id)
+      if (!prevStatus) return true
+      return prevStatus !== 'pending_review' && item.status === 'pending_review'
+    })
+
+    // Sync map with latest statuses
+    data.items.forEach((item) => {
+      seenStatusesRef.current!.set(item.id, item.status)
+    })
+
+    alerts.forEach((item) => {
       const source = item.branch_name ?? item.author_name ?? 'Cabang'
-      toast.info(`Berita baru dari ${source}`, {
-        description: item.title,
-        duration: 6000,
-        action: {
-          label: item.status === 'pending_review' ? 'Tinjau' : 'Lihat',
-          onClick: () => {
-            router.push(
-              item.status === 'pending_review'
-                ? '/admin/approval'
-                : `/admin/artikel/${item.id}/edit`
-            )
+      toast.info(
+        item.status === 'pending_review'
+          ? `Berita menunggu review dari ${source}`
+          : `Berita baru dari ${source}`,
+        {
+          description: item.title,
+          duration: 6000,
+          action: {
+            label: item.status === 'pending_review' ? 'Tinjau' : 'Lihat',
+            onClick: () => {
+              router.push(
+                item.status === 'pending_review'
+                  ? '/admin/approval'
+                  : `/admin/artikel/${item.id}/edit`
+              )
+            },
           },
-        },
-      })
+        }
+      )
     })
   }, [data, router])
 
@@ -112,7 +156,8 @@ export function AdminNotifications() {
   const unreadCount = items.filter((item) => {
     if (item.status === 'pending_review') {
       if (!lastReadAt) return true
-      return new Date(item.created_at) > new Date(lastReadAt)
+      const eventTime = item.updated_at || item.created_at
+      return new Date(eventTime) > new Date(lastReadAt)
     }
     return false
   }).length
